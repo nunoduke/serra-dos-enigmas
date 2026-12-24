@@ -32,6 +32,7 @@ const BASE = [
   'js/ingles/perguntas.js',
   'js/ingles/sons.js',
   'js/ingles/desenhos.js',
+  'js/ingles/som.js',
   'js/jogos/indice.js',
   'js/jogos/comum.js',
   'js/jogos/sequencias.js',
@@ -132,11 +133,24 @@ const SONS = [
 const FIREBASE = ['app', 'auth', 'firestore-lite'].map((x) => `https://www.gstatic.com/firebasejs/13.5.1/firebase-${x}.js`);
 // O `?v=` evita cópias antigas guardadas pelo caminho; ao servir, procura-se sem ele.
 const fresco = (u) => new Request(`${u}?v=${PUBLICACAO}`, { cache: 'reload' });
+// O nome de um som muda se o som mudar: os que já estão numa versão anterior copiam-se, sem os descarregar outra vez.
+const guardaSons = async (c) => {
+  const nomes = (await caches.keys()).filter((k) => k.startsWith('serra-')),
+    antigas = await Promise.all(nomes.map((k) => caches.open(k))),
+    faltam = [];
+  for (const u of SONS) {
+    let r;
+    for (const a of antigas) r ??= await a.match(u, { ignoreSearch: true });
+    if (r) await c.put(fresco(u), r);
+    else faltam.push(fresco(u));
+  }
+  await c.addAll(faltam);
+};
 const instala = async () => {
   if (PUBLICACAO != 'dev') {
     const c = await caches.open(CACHE);
     // sem o Firebase joga-se na mesma; se faltar um ficheiro do site, esta versão não se instala e fica a anterior
-    await Promise.all([c.addAll([...BASE, ...SONS].map(fresco)), c.addAll(FIREBASE).catch(() => {})]);
+    await Promise.all([c.addAll(BASE.map(fresco)), guardaSons(c), c.addAll(FIREBASE).catch(() => {})]);
   }
   await self.skipWaiting();
 };

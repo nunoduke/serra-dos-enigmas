@@ -104,3 +104,23 @@ test('sw: outros endereços e escritas passam ao lado', async () => {
   for (const u of ['https://firestore.googleapis.com/v1/x', 'https://www.gstatic.com/firebasejs/1.0.0/firebase-app.js', 'https://www.gstatic.com/outra.js', `https://mau.exemplo/firebasejs/${VERSAO}/firebase-app.js`]) assert.equal(await s.pede(u), undefined, u);
   assert.equal(await s.pede('js/app.js', { method: 'POST' }), undefined);
 });
+/** Os pedidos de sons feitos à rede. */
+const deSons = (s) => s.pedidos.filter(([u]) => u.includes('/sons/')).length;
+test('sw: uma versão nova reaproveita os sons e só vai buscar os que faltam', async () => {
+  const a = monta(() => 'antiga'); await a.dispara('install'); assert.equal(deSons(a), 72);
+  const b = monta(() => 'nova', { versao: 'v2', caches: a.caches }); await b.dispara('install'); assert.equal(deSons(b), 0); await b.dispara('activate');
+  assert.deepEqual([...a.caches.keys()], ['serra-v2']);
+  const m = a.caches.get('serra-v2'), sons = [...m.keys()].filter((k) => k.includes('/sons/')); assert.equal(sons.length, 72);
+  b.pedidos.length = 0; assert.equal((await b.pede(sons[0].split('?')[0])).texto, 'antiga'); assert.deepEqual(b.pedidos, []);
+  m.delete(sons[5]); const c = monta(() => 'nova', { versao: 'v3', caches: a.caches }); await c.dispara('install'); assert.equal(deSons(c), 1);
+});
+test('sw: se faltar um som novo, a versão não se instala e a anterior fica inteira', async () => {
+  const a = monta(() => 'antiga'); await a.dispara('install');
+  const m = a.caches.get('serra-v1'), um = [...m.keys()].find((k) => k.includes('/sons/')), antes = m.size - 1; m.delete(um);
+  for (const falha of [null, 503]) await assert.rejects(monta((u) => (u.includes('/sons/') ? falha : 'nova'), { versao: 'v2', caches: a.caches }).dispara('install'));
+  assert.equal(m.size, antes); assert.equal((await a.pede('js/app.js')).texto, 'antiga');
+});
+test('sw: não copia sons de caches que não são do jogo', async () => {
+  const a = monta(() => 'x'); await a.dispara('install'); const caches = new Map([['outra', a.caches.get('serra-v1')]]);
+  const b = monta(() => 'y', { caches }); await b.dispara('install'); assert.equal(deSons(b), 72);
+});
