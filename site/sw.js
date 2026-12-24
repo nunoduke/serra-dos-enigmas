@@ -31,6 +31,7 @@ const BASE = [
   'js/ingles/conteudo.js',
   'js/ingles/perguntas.js',
   'js/ingles/sons.js',
+  'js/ingles/desenhos.js',
   'js/jogos/indice.js',
   'js/jogos/comum.js',
   'js/jogos/sequencias.js',
