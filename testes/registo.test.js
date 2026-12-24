@@ -90,3 +90,26 @@ test('sem armazenamento joga-se na mesma', () => {
   const r = registo({ armazem: null, fila: fila(null), agora: () => 0, novoId: () => 'a', aoFechar() {} });
   assert.doesNotThrow(() => { r.recupera(); r.comeca(J); r.mexeu(); r.esconde(); r.mostra(); r.acaba(); });
 });
+test('outro módulo: o registo leva o nome e os dados dele', () => {
+  const a = aparelho(), r = a.separador();
+  r.comeca({ modulo: 'ingles', licao: 'animais-1' }); r.erro(); r.dica(); a.passa(5); r.acaba();
+  const [{ serie }] = a.fila.lista();
+  assert.deepEqual([serie.modulo, serie.ativo, serie.completa, serie.dados], ['ingles', 5, true, { licao: 'animais-1', erros: 1, dicas: 1 }]);
+});
+test('outro módulo: o rascunho recupera-se como desistência', () => {
+  const a = aparelho(), r = a.separador();
+  r.comeca({ modulo: 'ingles', licao: 'animais-1' }); r.erro(); a.passa(5); r.esconde(); a.separador().recupera();
+  const [{ serie }] = a.fila.lista(); assert.deepEqual([serie.modulo, serie.completa, serie.dados], ['ingles', false, { licao: 'animais-1', erros: 1, dicas: 0 }]);
+});
+test('rascunho deixado pela versão anterior não se perde', () => {
+  const a = aparelho();
+  a.poeRascunho(JSON.stringify({ id: 'velho', v: 1, jogo: 'cof', nivel: 2, modo: 'dia', dia: '2026-12-24', inicio: 1000, fim: 9000, ativo: 8, erros: 1, dicas: 0, mexeu: true }));
+  a.separador().recupera();
+  assert.deepEqual(a.fila.lista(), [{ id: 'velho', serie: { v: 1, modulo: 'jogos', dia: '2026-12-24', inicio: 1000, fim: 9000, ativo: 8, completa: false, dados: { jogo: 'cof', nivel: 2, modo: 'dia', erros: 1, dicas: 0 } } }]);
+});
+test('rascunho sem dados, ou com dados estragados, deita-se fora', () => {
+  const bom = { id: 'x', v: 1, modulo: 'ingles', dia: '2026-12-24', inicio: 1, fim: 2, ativo: 1, mexeu: true };
+  for (const dados of [undefined, null, 3, {}, { licao: 'animais-1', erros: 'x', dicas: 0 }]) {
+    const a = aparelho(); a.poeRascunho(JSON.stringify({ ...bom, dados })); a.separador().recupera(); assert.deepEqual([a.series(), a.rascunho()], [[], null]);
+  }
+});

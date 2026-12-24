@@ -1,17 +1,17 @@
 import { iso } from './calendario.js';
-/** Registo de uma série de jogo: de entrar num jogo até acabar ou sair. */
-export const nova = ({ jogo, nivel, modo }, agora, id) => ({
+/**
+ * Rascunho de um registo: nos jogos, uma série, de entrar num jogo até acabar ou sair.
+ * Os `dados` são os que cada módulo quiser, mais os erros e as dicas.
+ */
+export const nova = ({ modulo = 'jogos', ...dados }, agora, id) => ({
   id,
   v: 1,
-  jogo,
-  nivel,
-  modo,
+  modulo,
+  dados: { ...dados, erros: 0, dicas: 0 },
   dia: iso(new Date(agora)),
   inicio: agora,
   fim: agora,
   ativo: 0,
-  erros: 0,
-  dicas: 0,
   mexeu: false,
 });
 /** Passa o rascunho ao registo que se envia. Entrar e sair sem mexer não é uma série. */
@@ -22,12 +22,12 @@ export const fecha = (r, { fim, ativo, completa }) =>
         id: r.id,
         serie: {
           v: 1,
-          modulo: 'jogos',
+          modulo: r.modulo,
           dia: r.dia,
           inicio: r.inicio,
           fim: Math.max(r.inicio, fim),
           ativo,
           completa,
-          dados: { jogo: r.jogo, nivel: r.nivel, modo: r.modo, erros: r.erros, dicas: r.dicas },
+          dados: r.dados,
         },
       };

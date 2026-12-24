@@ -18,10 +18,16 @@ export const registo = ({ armazem, fila, agora, novoId, aoFechar }) => {
       return null; // sem armazenamento: joga-se na mesma
     }
   };
+  const completo = (x) =>
+    x?.id && x.modulo && x.dia && [x.inicio, x.fim, x.ativo, x.dados?.erros, x.dados?.dicas].every(Number.isInteger) ? x : null;
   const leRascunho = () => {
     const x = tenta(() => JSON.parse(armazem.getItem(CHAVE)));
-    const ok = x?.id && x.jogo && x.dia && [x.inicio, x.fim, x.ativo, x.nivel, x.erros, x.dicas].every(Number.isInteger);
-    return ok ? x : null;
+    // até haver outros módulos, os dados do jogo estavam soltos no rascunho
+    if (x?.jogo) {
+      const { jogo, nivel, modo, erros, dicas, ...resto } = x;
+      return completo({ ...resto, modulo: 'jogos', dados: { jogo, nivel, modo, erros, dicas } });
+    }
+    return completo(x);
   };
   const tiraRascunho = () => tenta(() => armazem.removeItem(CHAVE));
   const poe = (x, fim, ativo, completa) => {
@@ -42,9 +48,10 @@ export const registo = ({ armazem, fila, agora, novoId, aoFechar }) => {
     tiraRascunho();
     if (x) poe(x, x.fim, x.ativo, false);
   };
-  const comeca = ({ jogo, nivel, modo }) => {
+  /** `modulo` e o que o identifica: `{ jogo, nivel, modo }` nos jogos, que são o módulo por omissão. */
+  const comeca = (oque) => {
     termina(false);
-    r = nova({ jogo, nivel, modo }, agora(), novoId());
+    r = nova(oque, agora(), novoId());
     rel = relogio(agora);
     escondido = false;
   };
@@ -57,11 +64,11 @@ export const registo = ({ armazem, fila, agora, novoId, aoFechar }) => {
     recupera,
     erro: () => {
       mexeu();
-      if (r) r.erros++;
+      if (r) r.dados.erros++;
     },
     dica: () => {
       mexeu();
-      if (r) r.dicas++;
+      if (r) r.dados.dicas++;
     },
     toque: () => rel?.toque(),
     acaba: () => termina(true),
@@ -88,7 +95,8 @@ export const registo = ({ armazem, fila, agora, novoId, aoFechar }) => {
       // outro separador já a registou: daqui em diante é outra série
       const x = r;
       r = null;
-      comeca(x);
+      const { erros, dicas, ...dados } = x.dados;
+      comeca({ modulo: x.modulo, ...dados });
     },
   };
 };
