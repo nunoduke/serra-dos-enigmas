@@ -2,3 +2,5 @@ node_modules/
 .DS_Store
 .idea/
 *-debug.log
+__pycache__/
+ferramentas/sons/candidatos/

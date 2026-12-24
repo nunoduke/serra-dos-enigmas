@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aprovar os sons de inglês</title>
+<style>
+:root { color-scheme: light dark; --linha: light-dark(#ddd, #444); --forte: light-dark(#1d5fa8, #8dbdf0); --bem: light-dark(#1e7a45, #7fd6a2); }
+body { font: 17px/1.5 system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 0 16px 80px; }
+header { position: sticky; top: 0; background: Canvas; padding: 14px 0 10px; border-bottom: 2px solid var(--linha); }
+h1 { font-size: 24px; margin: 0; }
+h2 { font-size: 19px; margin: 28px 0 0; }
+p { margin: 6px 0; }
+progress { width: 100%; height: 12px; }
+ul { list-style: none; padding: 0; margin: 0; }
+li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 8px; border-bottom: 1px solid var(--linha); border-left: 4px solid transparent; }
+li.atual { border-left-color: var(--forte); }
+li > span { flex: 1 1 170px; }
+li b { display: block; font-size: 20px; }
+li small { display: block; font-size: 15px; color: var(--bem); font-weight: 700; }
+li small.erro { color: light-dark(#a3231c, #ff9d95); }
+button { font: inherit; min-height: 46px; min-width: 96px; padding: 0 14px; border-radius: 10px; border: 2px solid light-dark(#777, #999); background: light-dark(#fff, #222); color: inherit; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+button.toca { background: #1d5fa8; border-color: #1d5fa8; color: #fff; }
+</style>
+<header>
+  <h1>Aprovar os sons de inglês</h1>
+  <p id="conta" role="status"></p>
+  <progress id="barra" aria-label="Sons aprovados"></progress>
+</header>
+<p>Carrega em «Ouvir». Se soar bem, «Está bem»: passa logo ao seguinte e toca-o. Se soar mal, «Repetir» cria outro. Podes fechar e continuar mais tarde.</p>
+<main id="lista"></main>
+<script>
+const $ = (id) => document.getElementById(id), som = new Audio(), ouvidos = new Set();
+let lista = [], botao = null;
+const cria = (tag, texto = '', mais = {}) => Object.assign(document.createElement(tag), { textContent: texto }, mais);
+const larga = () => { botao?.classList.remove('toca'); botao = null; };
+som.onended = larga;
+const conta = () => {
+  const n = lista.filter((s) => s.aprovado).length;
+  $('conta').textContent = n == lista.length ? `Já está! Os ${n} sons estão aprovados.` : `${n} de ${lista.length} aprovados`;
+  $('barra').max = lista.length; $('barra').value = n;
+};
+const mostra = (s) => {
+  s.ouvir.disabled = !s.ficheiro;
+  s.bem.disabled = s.aprovado || !ouvidos.has(s.ficheiro);
+  s.nota.className = ''; s.nota.textContent = s.aprovado ? '✓ Aprovado' : '';
+  conta();
+};
+const falha = (s, texto) => { s.nota.className = 'erro'; s.nota.textContent = texto; };
+const toca = async (s) => {
+  larga(); botao = s.ouvir; botao.classList.add('toca');
+  document.querySelector('.atual')?.classList.remove('atual'); s.li.classList.add('atual');
+  const f = s.ficheiro; som.src = '/som/' + f;
+  try { await som.play(); ouvidos.add(f); if (s.ficheiro == f) mostra(s); }
+  catch (e) { if (e.name != 'AbortError') { larga(); falha(s, 'Não consegui tocar. Tenta outra vez.'); } }
+};
+const pede = async (s, que, dados) => {
+  for (const b of s.li.querySelectorAll('button')) b.disabled = true;
+  s.nota.className = ''; s.nota.textContent = que == 'repete' ? 'A criar outro…' : '';
+  let erro = null;
+  try {
+    const r = await fetch('/' + que, { method: 'POST', headers: { 'X-Sons': '1' }, body: JSON.stringify({ id: s.id, ...dados }) }), x = await r.json();
+    if (r.ok) Object.assign(s, x); else erro = x.erro;
+  } catch { erro = 'A ferramenta não respondeu. Está aberta?'; }
+  s.rep.disabled = false; mostra(s);
+  if (erro) falha(s, erro);
+  return !erro;
+};
+const aprova = async (s) => {
+  if (!(await pede(s, 'aprova', { ficheiro: s.ficheiro }))) return;
+  const i = lista.indexOf(s), p = [...lista.slice(i + 1), ...lista.slice(0, i)].find((x) => !x.aprovado && x.ficheiro);
+  if (p) { p.li.scrollIntoView({ block: 'center' }); await toca(p); p.bem.focus({ preventScroll: true }); }
+};
+const monta = () => {
+  let tema = null, ul;
+  for (const s of lista) {
+    if (s.tema != tema) { tema = s.tema; ul = cria('ul'); $('lista').append(cria('h2', tema), ul); }
+    s.li = cria('li'); s.nota = cria('small');
+    const t = cria('span'); t.append(cria('b', s.en, { lang: 'en' }), s.pt, s.nota);
+    s.ouvir = cria('button', 'Ouvir', { onclick: () => toca(s) });
+    s.bem = cria('button', 'Está bem', { onclick: () => aprova(s) });
+    s.rep = cria('button', 'Repetir', { onclick: async () => { if (await pede(s, 'repete')) toca(s); } });
+    for (const b of [s.ouvir, s.bem, s.rep]) b.setAttribute('aria-label', `${b.textContent}: ${s.en}`);
+    s.li.append(t, s.ouvir, s.bem, s.rep); ul.append(s.li); mostra(s);
+  }
+  lista.find((s) => !s.aprovado)?.li.scrollIntoView({ block: 'center' });
+};
+fetch('/lista').then((r) => r.json()).then((x) => { lista = x; monta(); }).catch(() => { $('conta').textContent = 'Não consegui ler a lista. Vê se a ferramenta está aberta.'; });
+</script>
+</html>
