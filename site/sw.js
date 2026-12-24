@@ -39,6 +39,7 @@ const BASE = [
   'js/jogos/cofre.js',
   'js/jogos/miradouro.js',
   'js/jogos/mochila.js',
+  'js/jogos/trilho.js',
   'fontes/andika-400.woff2',
   'fontes/andika-700.woff2',
   'fontes/grandstander-800.woff2',

@@ -1027,3 +1027,71 @@ body:not(.sem-conta) .so-local {
   color: #fff;
   font: 700 17px/28px sans-serif;
 }
+.tri {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  margin-bottom: 16px;
+}
+.tri p {
+  margin: 0;
+  font-weight: 700;
+}
+.tri .chao {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  width: min(calc(var(--n) * 92px), 100%);
+  border-radius: 20px;
+  background: light-dark(#cfe3a6, #33472a);
+}
+.tri .chao > svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tri polyline {
+  fill: none;
+  stroke: #c8322b;
+  stroke-width: 0.09;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tri .chao button {
+  position: relative;
+  aspect-ratio: 1;
+  margin: 9%;
+  padding: 0;
+  border: 3px solid #6f6a60;
+  border-radius: 38%;
+  background: #d9d4c7;
+  color: #2c2418;
+  opacity: 1;
+}
+.tri .chao .on {
+  border-color: #7a3b12;
+  background: #ffe08a;
+}
+.tri .chao button > svg {
+  position: absolute;
+  inset: 4%;
+  z-index: 2;
+  width: 92%;
+  height: 92%;
+}
+.tri .chao b {
+  position: absolute;
+  z-index: 3;
+  right: -5px;
+  bottom: -5px;
+  min-width: 27px;
+  border-radius: 14px;
+  background: #2c2418;
+  color: #fff;
+  font: 700 17px/27px sans-serif;
+  text-align: center;
+}
+.tri .chao em {
+  font: 700 26px/1 sans-serif;
+  color: #8c1f19;
+}
