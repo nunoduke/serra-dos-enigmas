@@ -13,6 +13,7 @@ const BASE = [
   'js/casa.js',
   'js/jogar.js',
   'js/pais.js',
+  'js/firebase-config.js',
   'js/jogos/indice.js',
   'js/jogos/comum.js',
   'js/jogos/sequencias.js',

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Teste do login</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/fontes.css">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<!-- Página descartável: só prova se uma conta Google consegue entrar. Não grava dados de jogo. -->
+<main class="w" style="padding-block:32px;max-width:520px">
+<h1>Teste do login</h1>
+<p style="margin:12px 0 20px">Serve só para ver se esta conta consegue entrar. Esta página vai ser apagada.</p>
+<div class="row"><button class="b p" id="entrar" disabled>A preparar…</button><button class="b" id="sair" hidden>Sair</button></div>
+<p id="res" role="status" style="margin-top:20px;font-weight:700"></p>
+<p id="onde" class="nota"></p>
+</main>
+<script type="module">
+import { CONFIG, VERSAO } from './js/firebase-config.js';
+const $ = (i) => document.getElementById(i);
+const diz = (t) => ($('res').textContent = t);
+$('onde').textContent = matchMedia('(display-mode: standalone)').matches ? 'Aberto na aplicação instalada.' : 'Aberto no navegador.';
+
+const arranca = async () => {
+  if (!Object.values(CONFIG).every(Boolean)) {
+    $('entrar').textContent = 'Entrar com a Google';
+    return diz('Falta a configuração do Firebase.');
+  }
+  // O Firebase carrega antes do toque: se carregasse depois, o navegador podia bloquear a janela.
+  const de = (p) => import(`https://www.gstatic.com/firebasejs/${VERSAO}/firebase-${p}.js`);
+  const [{ initializeApp }, auth] = await Promise.all([de('app'), de('auth')]);
+  const a = auth.getAuth(initializeApp(CONFIG));
+  a.languageCode = 'pt-PT';
+  auth.onAuthStateChanged(a, (u) => {
+    $('entrar').hidden = !!u;
+    $('sair').hidden = !u;
+    if (u) diz('Entrou. ✓ Fecha a página, volta a abri-la e vê se continua assim.');
+  });
+  $('entrar').onclick = async () => {
+    diz('');
+    try {
+      const p = new auth.GoogleAuthProvider();
+      p.setCustomParameters({ prompt: 'select_account' });
+      await auth.signInWithPopup(a, p);
+    } catch (e) {
+      diz(`Não entrou. Código: ${e.code ?? e.name}`);
+    }
+  };
+  $('sair').onclick = async () => {
+    await auth.signOut(a);
+    diz('Saiu.');
+  };
+  $('entrar').textContent = 'Entrar com a Google';
+  $('entrar').disabled = false;
+};
+arranca().catch((e) => {
+  $('entrar').textContent = 'Entrar com a Google';
+  diz(`Não foi possível preparar o login. Código: ${e.code ?? e.name}`);
+});
+</script>
+</body>
+</html>

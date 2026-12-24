@@ -1,0 +1,73 @@
+# Guia do Firebase
+
+O que o dono do projeto faz na consola. Demora cerca de 15 minutos. Os menus estão em inglês, como na documentação da Google. Se a consola estiver em português, a ordem é a mesma.
+
+Este repositório é público: não escrevas aqui emails, nomes nem palavras-passe.
+
+## Parte 1: antes do teste do login
+
+### 1. Criar o projeto
+
+1. Abre [console.firebase.google.com](https://console.firebase.google.com/) com a **tua** conta Google.
+2. Carrega no botão para criar um projeto e chama-lhe **`serra-do-pintas`**. O identificador que aparece por baixo é público e **não se pode mudar depois**. Se já estiver ocupado, aceita a variação que a consola propuser. Este projeto serve para todos os módulos (Jogos, Língua e os que vierem).
+3. Se perguntar pela ajuda de IA (Gemini), podes desligar.
+4. **Desliga o Google Analytics.** Não o usamos.
+5. **Create project**. Fica no plano gratuito (Spark). Não é preciso cartão.
+
+### 2. Ligar o login Google
+
+1. **Security → Authentication**, e começa a configuração se for pedido.
+2. Separador **Sign-in method**, escolhe **Google**, ativa e, se pedir, escolhe o teu email de suporte.
+3. **Save**. Não ligues mais nenhum método.
+
+### 3. Autorizar os endereços do site
+
+1. Ainda em **Authentication**, abre **Settings → Authorized domains**.
+2. Confirma que lá estão os dois, e acrescenta o que faltar:
+   - `localhost`
+   - o domínio do site publicado, sem `https://` e sem o que vem a seguir à barra
+
+### 4. Criar a base de dados
+
+1. **Databases & Storage → Firestore → Create database**.
+2. Se perguntar a edição, escolhe **Standard**. Mantém o nome `(default)`.
+3. Localização: **`europe-southwest1` (Madrid)**. **Não se pode mudar depois.** Confirma antes de avançar.
+4. Escolhe **Production mode**, que começa por recusar tudo. Não escolhas «Test mode», que deixa qualquer pessoa ler e escrever.
+5. **Create**.
+
+### 5. Registar o site e copiar a configuração
+
+1. Na página inicial do projeto, carrega no ícone **Web** (`</>`).
+2. Nome: `Serra`. Não ligues o Firebase Hosting. **Register app**.
+3. Copia os valores `apiKey`, `authDomain`, `projectId` e `appId`. Voltas a encontrá-los em **Settings → General → Your apps → Config**.
+4. Põe-nos em `site/js/firebase-config.js`.
+
+Estes quatro valores podem ser públicos: só identificam o projeto. Quem protege os dados são as regras de acesso. **Nunca partilhes** uma «service account», uma chave privada nem uma palavra-passe.
+
+### 6. Family Link, se a conta da criança for gerida por ti
+
+1. Na aplicação Family Link, escolhe a criança.
+2. **Controlos → Definições da conta → Controlos para apps de terceiros**.
+3. Vê que nível está escolhido. Não mudes já: primeiro vemos se o login funciona.
+
+## Parte 2: antes de publicar o login
+
+Só depois de o teste correr bem e de as regras estarem escritas.
+
+1. **Firestore → Rules**: cola o conteúdo de `firebase/firestore.rules` e publica.
+2. **Firestore → Data**: cria a coleção `autorizados`, com um documento por conta. O nome do documento é o email em minúsculas.
+
+   | Campo | Tipo | Valor |
+   |---|---|---|
+   | `familia` | string | um código à tua escolha, igual nos dois documentos, sem nomes |
+   | `papel` | string | `crianca` ou `pai` |
+
+3. Depois de as duas contas terem entrado uma vez: **Authentication → Settings → User actions**, e desliga a criação de contas pelos utilizadores.
+
+## Fontes
+
+- [Configurar um projeto Web](https://firebase.google.com/docs/web/setup)
+- [Login Google](https://firebase.google.com/docs/auth/web/google-signin)
+- [Criar o Firestore](https://firebase.google.com/docs/firestore/quickstart)
+- [Chaves do Firebase](https://firebase.google.com/docs/projects/api-keys)
+- [Apps de terceiros no Family Link](https://support.google.com/families/answer/9204736?hl=pt)
