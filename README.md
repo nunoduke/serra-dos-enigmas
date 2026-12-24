@@ -1,6 +1,6 @@
 # Serra dos Enigmas
 
-Oito jogos de lógica para crianças, em português de Portugal: quatro desafios por dia, uma arca por semana e treino livre. Funciona no telemóvel, tablet e computador, e offline depois da primeira visita.
+Nove jogos de lógica para crianças, em português de Portugal: quatro desafios por dia, uma arca por semana e treino livre. Funciona no telemóvel, tablet e computador, e offline depois da primeira visita.
 
 ## Correr localmente
 
