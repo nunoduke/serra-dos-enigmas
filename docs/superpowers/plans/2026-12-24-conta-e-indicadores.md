@@ -388,6 +388,8 @@ test('importar nuvem.js não toca na rede', async () => { await import('../site/
 
 ### Tarefa 11: contas dos indicadores
 
+> **Decisão:** sem `resumeSomas`. `resume` com `dias: null` serve para «Tudo».
+
 **Ficheiros:** criar `site/js/indicadores.js`, `testes/indicadores.test.js`; alterar `site/sw.js`.
 
 **Produz:**
@@ -395,13 +397,15 @@ test('importar nuvem.js não toca na rede', async () => { await import('../site/
 - `resumeSomas(linhas)`: a mesma forma para «Tudo», sem `porDia`, a partir de `[{ id, ativo, series, completas, limpas, erros }]`.
 - `duracao(segundos)` → `'45 s'`, `'40 min'`, `'1 h 05 min'`, `'3 h'`.
 
-- [ ] **1. Escrever os testes que falham:** 7 dias dão 7 entradas, com a mudança de mês certa (`hoje: '2027-01-02'`); 5 completas com 1 limpa → `semAjuda: 20, ajuda: true`; 4 completas com 0 limpas → `ajuda: false`; 10 completas com 3 limpas → `ajuda: false`; só desistências → `semAjuda: null`; empate de tempo resolvido por número de séries; lista vazia; um registo de `modulo: 'lingua'` soma no tempo total e por dia, mas não aparece em `jogos`; jogo que já não existe em `G` não rebenta; as quatro durações acima.
-- [ ] **2. Correr** `node --test testes/indicadores.test.js`. Esperado: falha por módulo inexistente.
-- [ ] **3. Implementar.**
-- [ ] **4. Correr** `npm test`. Esperado: tudo passa.
-- [ ] **5. Preparar.**
+- [x] **1. Escrever os testes que falham:** 7 dias dão 7 entradas, com a mudança de mês certa (`hoje: '2027-01-02'`); 5 completas com 1 limpa → `semAjuda: 20, ajuda: true`; 4 completas com 0 limpas → `ajuda: false`; 10 completas com 3 limpas → `ajuda: false`; só desistências → `semAjuda: null`; empate de tempo resolvido por número de séries; lista vazia; um registo de `modulo: 'lingua'` soma no tempo total e por dia, mas não aparece em `jogos`; jogo que já não existe em `G` não rebenta; as quatro durações acima.
+- [x] **2. Correr** `node --test testes/indicadores.test.js`. Esperado: falha por módulo inexistente.
+- [x] **3. Implementar.**
+- [x] **4. Correr** `npm test`. Esperado: tudo passa.
+- [x] **5. Preparar.**
 
 ### Tarefa 12: ecrã do painel
+
+> **Decisões:** sem `leSomas` nem `firestore.indexes.json`: as somas no servidor pediam índices criados à mão, que o emulador não confirma, para poupar leituras que não fazem falta. `apagaTudo(familia, vazios, agora)` recebe o progresso limpo de cada módulo. Nos 30 dias só o maior valor vem escrito; os outros veem-se ao tocar na barra ou na tabela.
 
 **Ficheiros:** criar `site/js/painel.js`, `firebase/firestore.indexes.json`; alterar `site/js/nuvem.js`, `site/js/app.js`, `site/index.html`, `site/css/estilo.css`, `site/sw.js`, `docs/firebase-guia.md`.
 
@@ -409,12 +413,12 @@ test('importar nuvem.js não toca na rede', async () => { await import('../site/
 
 **Produz em `nuvem.js`:** `leRegistos(familia, desdeDia)`, `leSomas(familia, ids)` (somas e contagens no servidor), `primeiroDia(familia)`, `leProgresso(familia, modulo)`, `leTudo(familia)` e `apagaTudo(familia)`. Esta grava primeiro `apagadoEm = agora` em cada módulo (nos jogos, com o progresso `{ ...novo(), t: agora, r: agora }`) e só depois apaga os registos em lotes, para poder ser repetida se falhar a meio.
 
-- [ ] **1. Implementar o ecrã** como no esboço do desenho: períodos «7 dias», «30 dias», «Tudo»; «Registo desde DD/MM/AAAA»; tempo total; barras por dia com os minutos escritos (não em «Tudo»); jogos com nível, séries, sem ajuda, erros por série, desistências e `treina`. O nível vem do progresso. «A precisar de ajuda» aparece por extenso.
-- [ ] **2. Estados:** a carregar; sem séries («Ainda não há séries neste período.»); sem internet («O painel precisa de internet.» com «Tentar outra vez»); sessão terminada (volta à entrada).
-- [ ] **3. Ações:** «Descarregar os dados» (JSON com progresso e séries); «Apagar tudo da conta», que pede para escrever `APAGAR`; «Experimentar os jogos» (`experimenta()`, com «Voltar ao painel»); «Mudar o uso deste aparelho»; «Sair da conta».
-- [ ] **4. Índices** que as somas pedirem: no ficheiro e no guia.
-- [ ] **5. Testar as somas e `apagaTudo` no emulador,** em `firebase/`: as somas batem certo com `resume` sobre as mesmas 30 séries; depois de `apagaTudo` há zero séries e `apagadoEm > 0`.
-- [ ] **6. Verificar no Chrome a 360 px e em ecrã largo,** com dados inventados no emulador, em claro e escuro. Confirmar que experimentar jogos não cria séries nem muda `serra`.
+- [x] **1. Implementar o ecrã** como no esboço do desenho: períodos «7 dias», «30 dias», «Tudo»; «Registo desde DD/MM/AAAA»; tempo total; barras por dia com os minutos escritos (não em «Tudo»); jogos com nível, séries, sem ajuda, erros por série, desistências e `treina`. O nível vem do progresso. «A precisar de ajuda» aparece por extenso.
+- [x] **2. Estados:** a carregar; sem séries («Ainda não há séries neste período.»); sem internet («O painel precisa de internet.» com «Tentar outra vez»); sessão terminada (volta à entrada).
+- [x] **3. Ações:** «Descarregar os dados» (JSON com progresso e séries); «Apagar tudo da conta», que pede para escrever `APAGAR`; «Experimentar os jogos» (`experimenta()`, com «Voltar ao painel»); «Mudar o uso deste aparelho»; «Sair da conta».
+- [x] **4. Índices** que as somas pedirem: no ficheiro e no guia.
+- [x] **5. Testar as somas e `apagaTudo` no emulador,** em `firebase/`: as somas batem certo com `resume` sobre as mesmas 30 séries; depois de `apagaTudo` há zero séries e `apagadoEm > 0`.
+- [x] **6. Verificar no Chrome a 360 px e em ecrã largo,** com dados inventados no emulador, em claro e escuro. Confirmar que experimentar jogos não cria séries nem muda `serra`.
 - [ ] **7. Correr todos os testes, pedir autorização para publicar** e confirmar no site com a conta do pai. «Apagar tudo» testa-se só no emulador, nunca nos dados reais.
 
 ---

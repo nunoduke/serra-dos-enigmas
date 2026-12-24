@@ -27,12 +27,25 @@
 <button class="b" id="uCrianca">Este aparelho é da criança</button></div>
 </main>
 
-<main id="painel" class="porta" hidden>
-<div><h1>Indicadores</h1>
-<p>Ainda estão a ser preparados. Em breve aparecem aqui.</p>
-<button class="b" id="exper">Experimentar os jogos</button>
+<main id="painel" hidden>
+<div class="w"><h1>Indicadores</h1>
+<div class="row" id="pper" role="group" aria-label="Período"><button class="b" data-p="7">7 dias</button><button class="b" data-p="30">30 dias</button><button class="b" data-p="">Tudo</button></div>
+<p id="pdesde" class="nota"></p>
+<p id="pmsg" role="status"></p><button class="b" id="poutra" hidden>Tentar outra vez</button>
+<div id="pdados" hidden>
+<h2>Tempo a jogar</h2><p id="ptot"></p>
+<div id="pdiario"><h2>Minutos por dia</h2><div id="pbar" aria-hidden="true"></div><p id="pdia" class="nota"></p>
+<details><summary>Ver em tabela</summary><table id="ptab"></table></details></div>
+<h2>Jogos, do mais jogado para o menos</h2><ul id="pjog"></ul>
+<p class="nota">«Sem ajuda» são as séries completas sem erros nem dicas. «A precisar de ajuda» aparece com 5 ou mais séries completas e menos de 30 % sem ajuda. Uma desistência é uma série começada que não chegou ao fim.</p>
+</div>
+<h2>Este aparelho</h2>
 <p class="nota">O que jogares neste aparelho não fica registado.</p>
-<button class="b" id="psai">Sair da conta</button>
+<div class="row"><button class="b" id="exper">Experimentar os jogos</button><button class="b" id="puso">Mudar o uso deste aparelho</button><button class="b" id="psai">Sair da conta</button></div>
+<h2>Dados da conta</h2>
+<div class="row"><button class="b" id="pdesc">Descarregar os dados</button></div>
+<form id="papag"><p class="nota">Apagar tudo da conta deita fora o progresso e o histórico em todos os aparelhos, e não se pode desfazer. Descarrega os dados antes, se os quiseres guardar.</p>
+<div class="row"><label for="ppal">Escreve APAGAR</label><input id="ppal" autocomplete="off" autocapitalize="characters"><button class="b">Apagar tudo da conta</button></div></form>
 <p id="pest" role="status"></p></div>
 </main>
 

@@ -19,6 +19,6 @@ Cada push para `main` corre os testes, incluindo os das regras, e publica `site/
 
 ## Progresso
 
-Fica no navegador de cada aparelho e é copiado para a conta (Cloud Firestore, em Madrid), por isso passa sozinho para os outros aparelhos. Sem internet joga-se na mesma, e o que faltar é enviado depois. Cada série jogada também fica registada: jogo, nível, tempo ativo, erros e dicas. Só as contas autorizadas pelo dono do projeto têm acesso.
+Fica no navegador de cada aparelho e é copiado para a conta (Cloud Firestore, em Madrid), por isso passa sozinho para os outros aparelhos. Sem internet joga-se na mesma, e o que faltar é enviado depois. Cada série jogada também fica registada: jogo, nível, tempo ativo, erros e dicas. Só as contas autorizadas pelo dono do projeto têm acesso. O pai vê os indicadores no aparelho dele, onde também pode descarregar ou apagar todos os dados.
 
 As regras do projeto e a forma de juntar jogos estão em `CLAUDE.md`.

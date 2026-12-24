@@ -189,7 +189,7 @@ O painel do pai precisa de internet. Sem ela, diz isso mesmo.
 | A Google não deixar a conta da criança entrar | Testar antes de tudo (fase 0). Se falhar, plano B |
 | Janela de login bloqueada no telemóvel ou na aplicação instalada | Usa-se `signInWithPopup`, porque o login por redirecionamento precisa de trabalho extra fora do Firebase Hosting. Testar nos dois modos na fase 0 |
 | Perder o progresso atual | Teste automático de junção e cópia em `serra-copia` antes da primeira sincronização |
-| Passar o limite gratuito | «7» e «30 dias» leem só esse período; «Tudo» usa somas feitas no servidor |
+| Passar o limite gratuito | «7» e «30 dias» leem só esse período. «Tudo» lê todos os registos: com 10 séries por dia são cerca de 3 650 por ano, e o limite é de 50 000 leituras por dia |
 
 ## Fases
 

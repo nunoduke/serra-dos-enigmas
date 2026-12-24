@@ -1,5 +1,5 @@
 import { $, J } from './util.js';
-import { acorda, home, ver } from './casa.js';
+import { acorda, home } from './casa.js';
 import { ecra, esqueceConta, guardaConta, leConta } from './conta.js';
 import { mostraEntrada, mostraEscolha } from './entrada.js';
 import { fila, local } from './fila.js';
@@ -7,6 +7,7 @@ import { liga } from './jogar.js';
 import * as nuvem from './nuvem.js';
 import { S, experimenta, substitui } from './progresso.js';
 import { registo } from './registo.js';
+import { mostraPainel } from './painel.js';
 import { sincroniza } from './sincroniza.js';
 import './pais.js';
 
@@ -75,7 +76,15 @@ const abre = (conta) => {
   else if (e == 'escolha') mostraEscolha((uso) => aceita({ ...conta, uso }));
   else if (e == 'painel') {
     experimenta();
-    ver('painel');
+    mostraPainel({
+      familia: conta.familia,
+      semSessao: () => mostraEntrada((c) => aceita({ ...c, uso: c.papel == 'pai' ? 'painel' : null })),
+      // página nova: esta já está em modo de experimentar
+      mudaUso: () => {
+        guardaConta({ ...conta, uso: null });
+        location.reload();
+      },
+    });
   } else {
     reg.recupera();
     home();

@@ -22,6 +22,8 @@ const BASE = [
   'js/conta.js',
   'js/entrada.js',
   'js/registo.js',
+  'js/indicadores.js',
+  'js/painel.js',
   'js/jogos/indice.js',
   'js/jogos/comum.js',
   'js/jogos/sequencias.js',

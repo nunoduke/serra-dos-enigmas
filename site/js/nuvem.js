@@ -114,3 +114,50 @@ export const enviaRegisto = (familia, id, registo) =>
     await comSessao();
     await F.setDoc(F.doc(db, 'familias', familia, 'registos', id), registo);
   });
+
+/* Só para a conta do pai: as regras recusam estas leituras à criança. */
+const registos = (familia) => F.collection(db, 'familias', familia, 'registos');
+const estados = (familia) => F.collection(db, 'familias', familia, 'estado');
+/** Registos de um dia em diante, ou todos se `desde` for vazio. */
+export const leRegistos = (familia, desde = '') =>
+  traduz(async () => {
+    await comSessao();
+    return (await F.getDocs(F.query(registos(familia), F.where('dia', '>=', desde)))).docs.map((d) => d.data());
+  });
+/** Dia do registo mais antigo, ou `null`. */
+export const primeiroDia = (familia) =>
+  traduz(async () => {
+    await comSessao();
+    return (await F.getDocs(F.query(registos(familia), F.orderBy('dia'), F.limit(1)))).docs[0]?.data().dia ?? null;
+  });
+export const leProgresso = (familia, modulo) =>
+  traduz(async () => {
+    await comSessao();
+    return (await F.getDoc(F.doc(estados(familia), modulo))).data()?.progresso ?? null;
+  });
+/** Tudo o que há na conta da família, para descarregar. */
+export const leTudo = (familia) =>
+  traduz(async () => {
+    await comSessao();
+    const [e, r] = await Promise.all([F.getDocs(estados(familia)), F.getDocs(registos(familia))]);
+    return {
+      estado: Object.fromEntries(e.docs.map((d) => [d.id, d.data()])),
+      registos: r.docs.map((d) => ({ id: d.id, ...d.data() })),
+    };
+  });
+/**
+ * Apaga tudo o que há na conta. `vazios` traz o progresso limpo de cada módulo.
+ * A hora da limpeza grava-se primeiro: se falhar a meio, os aparelhos já não voltam a enviar o antigo e pode repetir-se.
+ */
+export const apagaTudo = (familia, vazios, agora) =>
+  traduz(async () => {
+    await comSessao();
+    for (const [modulo, progresso] of Object.entries(vazios))
+      await F.setDoc(F.doc(estados(familia), modulo), { progresso, apagadoEm: agora });
+    const { docs } = await F.getDocs(registos(familia));
+    for (let i = 0; i < docs.length; i += 400) {
+      const lote = F.writeBatch(db);
+      for (const d of docs.slice(i, i + 400)) lote.delete(d.ref);
+      await lote.commit();
+    }
+  });
