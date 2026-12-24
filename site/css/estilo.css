@@ -886,44 +886,44 @@ main.porta .nota {
   text-align: left;
   padding: 4px 24px 4px 0;
 }
-#pjog {
+:is(#pjog, #ping) {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-#pjog li {
+:is(#pjog, #ping) li {
   padding: 14px 0;
   border-top: 2px solid var(--line);
 }
-#pjog h3 {
+:is(#pjog, #ping) h3 {
   display: flex;
   justify-content: space-between;
   gap: 12px;
 }
-#pjog h3 b {
+:is(#pjog, #ping) h3 b {
   font: 700 17px Andika, sans-serif;
   white-space: nowrap;
 }
-#pjog p {
+:is(#pjog, #ping) p {
   font-size: 15px;
   color: var(--soft);
 }
-#pjog .ajuda {
+:is(#pjog, #ping) .ajuda {
   color: var(--red);
   font-size: 17px;
   font-weight: 700;
 }
-#pjog dl {
+:is(#pjog, #ping) dl {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   gap: 8px 12px;
   margin: 10px 0 0;
 }
-#pjog dt {
+:is(#pjog, #ping) dt {
   font-size: 14px;
   color: var(--soft);
 }
-#pjog dd {
+:is(#pjog, #ping) dd {
   margin: 0;
   font-weight: 700;
 }
@@ -1314,4 +1314,7 @@ body:not(.sem-conta) .so-local {
   width: 42px;
   pointer-events: none;
   animation: bob 2.6s ease-in-out infinite;
+}
+#ping .ajuda {
+  margin-top: 8px;
 }

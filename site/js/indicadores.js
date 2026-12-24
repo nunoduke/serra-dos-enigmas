@@ -3,7 +3,7 @@ import { mais } from './calendario.js';
 
 /**
  * Resume os registos dos últimos `dias` dias, contando com `hoje`; com `dias: null`, resume tudo e não dá barras.
- * O tempo soma todos os módulos; `jogos` só tem os do módulo dos jogos.
+ * O tempo soma todos os módulos, e `modulos` diz o de cada um; `jogos` só tem os do módulo dos jogos.
  */
 export const resume = (registos, { hoje, dias }) => {
   const desde = dias && mais(hoje, 1 - dias),
@@ -11,11 +11,13 @@ export const resume = (registos, { hoje, dias }) => {
   const porDia = Array.from({ length: dias ?? 0 }, (_, i) => ({ dia: mais(desde, i), ativo: 0 })),
     dia = new Map(porDia.map((d) => [d.dia, d])),
     jogos = new Map();
+  const modulos = { jogos: 0, ingles: 0 };
   let ativo = 0;
   for (const r of rs) {
     ativo += r.ativo;
     const d = dia.get(r.dia);
     if (d) d.ativo += r.ativo;
+    modulos[r.modulo] = (modulos[r.modulo] ?? 0) + r.ativo;
     if (r.modulo != 'jogos') continue;
     const { jogo: id, erros, dicas } = r.dados;
     if (!jogos.has(id)) jogos.set(id, { id, ativo: 0, series: 0, completas: 0, limpas: 0, erros: 0 });
@@ -28,6 +30,7 @@ export const resume = (registos, { hoje, dias }) => {
   }
   return {
     ativo,
+    modulos,
     porDia,
     jogos: [...jogos.values()]
       .sort((a, b) => b.ativo - a.ativo || b.series - a.series)

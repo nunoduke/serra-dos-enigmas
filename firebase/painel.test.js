@@ -7,6 +7,7 @@ import { doc, setDoc, writeBatch } from 'firebase/firestore';
 import { G, nuvem } from './ajuda.js';
 import { resume } from '../site/js/indicadores.js';
 import { junta, novo, valida } from '../site/js/progresso.js';
+import { novo as novoIngles } from '../site/js/ingles/progresso.js';
 import { fila } from '../site/js/fila.js';
 import { sincroniza } from '../site/js/sincroniza.js';
 
@@ -60,6 +61,17 @@ test('apagar tudo, em vários lotes, e nada volta de um aparelho antigo', async 
   await sincroniza({ nuvem, fila: f, familia: 'f1', modulo: 'jogos', novo, valida, junta, le: () => local, grava: (p) => { local = p; }, copia() {} }).corre();
   assert.deepEqual([local.nome, local.dias], ['', {}]);
   assert.deepEqual((await nuvem.leTudo('f1')).registos.map((r) => r.id), ['novo']);
+});
+test('descarregar e apagar tudo tratam dos jogos e do inglês', async () => {
+  const licao = { v: 1, modulo: 'ingles', dia: '2026-12-24', inicio: 1000, fim: 2000, ativo: 50, completa: true, dados: { licao: 'animais-1', erros: 0, dicas: 0 } };
+  await poe([R(0, '2026-12-24'), licao]);
+  await amb.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'familias/f1/estado/ingles'), { progresso: { ...novoIngles(), t: 5, licoes: { 'animais-1': { n: 1, t: 5 } } }, apagadoEm: 0 }));
+  const antes = await nuvem.leTudo('f1');
+  assert.deepEqual([Object.keys(antes.estado).sort(), antes.estado.ingles.progresso.licoes['animais-1'].n, antes.registos.length], [['ingles', 'jogos'], 1, 2]);
+  assert.equal(resume(antes.registos, { hoje: '2026-12-24', dias: null }).modulos.ingles, 50);
+  const vazio = { jogos: { ...novo(), t: 5000, r: 5000 }, ingles: { ...novoIngles(), t: 5000, r: 5000 } };
+  await nuvem.apagaTudo('f1', vazio, 5000);
+  assert.deepEqual(await nuvem.leTudo('f1'), { estado: { jogos: { progresso: vazio.jogos, apagadoEm: 5000 }, ingles: { progresso: vazio.ingles, apagadoEm: 5000 } }, registos: [] });
 });
 test('apagar tudo leva também a série antiga que chega a meio, e deixa a nova', async () => {
   await poe([R(0, '2026-12-24')]);

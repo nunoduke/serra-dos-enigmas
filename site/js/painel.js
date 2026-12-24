@@ -3,6 +3,8 @@ import { ver } from './casa.js';
 import { dt, hoje, mais } from './calendario.js';
 import { G } from './jogos/indice.js';
 import { duracao, resume } from './indicadores.js';
+import { ORDEM, PALAVRAS } from './ingles/conteudo.js';
+import * as I from './ingles/progresso.js';
 import { novo, valida } from './progresso.js';
 import * as nuvem from './nuvem.js';
 
@@ -36,14 +38,25 @@ const barras = (porDia) => {
   $('pdia').textContent = muitas ? 'Toca numa barra para ver o dia.' : '';
   $('ptab').innerHTML = `<tr><th>Dia</th><th>Tempo</th></tr>${J([...porDia].reverse(), (d) => `<tr><td>${curta(d.dia)}</td><td>${duracao(d.ativo)}</td></tr>`)}`;
 };
+const caixa = (nome, v) => `<div><dt>${nome}</dt><dd>${limpa(v)}</dd></div>`;
 /** Os cartões dos jogos. O progresso vem da conta, por isso só entra depois de validado. */
 export const cartoes = (lista, progresso) => {
   const p = valida(progresso);
   return J(lista, (j) => {
     const nivel = p?.jogos[j.id]?.l;
-    const caixa = (nome, v) => `<div><dt>${nome}</dt><dd>${limpa(v)}</dd></div>`;
     return `<li><h3>${limpa(G[j.id]?.nome ?? j.id)} <b>${duracao(j.ativo)}</b></h3><p>${G[j.id]?.treina ?? 'Este jogo já não existe'}</p>${j.ajuda ? '<p class="ajuda">⚑ A precisar de ajuda</p>' : ''}<dl>${caixa('Nível', nivel ? numero(nivel) : '–')}${caixa('Séries', j.series)}${caixa('Sem ajuda', `${j.semAjuda} %`)}${caixa('Erros por série', numero(j.erros))}${caixa('Desistências', j.desistencias)}</dl></li>`;
   });
+};
+/** A secção do inglês: o tempo é o do período escolhido, o resto é o progresso de agora. Só conta o que existe nas lições. */
+export const ingles = (progresso, ativo) => {
+  const p = I.valida(progresso) ?? I.novo(),
+    feitas = ORDEM.filter((l) => p.licoes[l]?.n > 0).length,
+    conta = (f) => f(p).filter((id) => Object.hasOwn(PALAVRAS, id)),
+    palavras = (l) => `${l.length} palavra${l.length == 1 ? '' : 's'}`,
+    custam = conta(I.custa);
+  const tempo = `<h3>Ouvir e descobrir <b>${duracao(ativo)}</b></h3>`;
+  if (!feitas && !I.descobertas(p)) return `<li>${tempo}<p>Ainda não começou.</p></li>`;
+  return `<li>${tempo}<dl>${caixa('Lições feitas', `${feitas} de ${ORDEM.length}`)}${caixa('Já sabe', palavras(conta(I.sabe)))}${caixa('A aprender', palavras(conta(I.aprender)))}</dl>${custam.length ? `<p class="ajuda">⚑ A custar: ${custam.map((id) => `<span lang="en">${id}</span> (${PALAVRAS[id].pt})`).join(', ')}</p>` : ''}</li>`;
 };
 /** Mostra um aviso no lugar dos números; com `outra`, também o botão para repetir. */
 const aviso = (t, outra = false) => {
@@ -64,25 +77,31 @@ const carrega = async () => {
   for (const b of $('pper').children) b.setAttribute('aria-pressed', b.dataset.p == (dias ?? ''));
   try {
     const h = hoje();
-    const [registos, desde, progresso] = await Promise.all([
+    const [registos, desde, progresso, doIngles] = await Promise.all([
       nuvem.leRegistos(conta.familia, dias ? mais(h, 1 - dias) : ''),
       nuvem.primeiroDia(conta.familia),
       nuvem.leProgresso(conta.familia, 'jogos'),
+      nuvem.leProgresso(conta.familia, 'ingles'),
     ]);
     if (esta != vez) return; // já se escolheu outro período
     const r = resume(registos, { hoje: h, dias });
     $('pdesde').textContent = desde ? `Registo desde ${data(desde)}.` : '';
-    if (!registos.length) return aviso('Ainda não há séries neste período.');
+    if (!registos.length) return aviso('Ainda não há nada registado neste período.');
     aviso('');
     $('ptot').textContent = duracao(r.ativo);
+    $('pmod').textContent = `Jogos: ${duracao(r.modulos.jogos)}. Inglês: ${duracao(r.modulos.ingles)}.`;
     $('pdiario').hidden = !dias;
     if (dias) barras(r.porDia);
+    $('pjogos').hidden = !r.jogos.length;
     $('pjog').innerHTML = cartoes(r.jogos, progresso);
+    $('ping').innerHTML = ingles(doIngles, r.modulos.ingles);
     $('pdados').hidden = false;
   } catch (e) {
     if (esta == vez) falha(e);
   }
 };
+/** O progresso limpo de cada módulo, para «Apagar tudo da conta». */
+export const vazios = (t) => ({ jogos: { ...novo(), t, r: t }, ingles: { ...I.novo(), t, r: t } });
 /** Abre o painel do pai. */
 export const mostraPainel = (c) => {
   conta = c;
@@ -119,7 +138,7 @@ $('papag').onsubmit = async (e) => {
   b.disabled = true;
   $('pest').textContent = 'A apagar…';
   try {
-    await nuvem.apagaTudo(conta.familia, { jogos: { ...novo(), t, r: t } }, t);
+    await nuvem.apagaTudo(conta.familia, vazios(t), t);
     $('ppal').value = '';
     $('pest').textContent = 'Tudo apagado da conta.';
     carrega();

@@ -49,6 +49,12 @@ test('outro módulo soma no tempo mas não aparece nos jogos', () => {
   const r = resume([{ v: 1, modulo: 'lingua', dia: H, ativo: 40, completa: true, dados: { licao: 3 } }, s('mir')], { hoje: H, dias: 7 });
   assert.deepEqual([r.ativo, r.porDia.at(-1).ativo, r.jogos.map((j) => j.id)], [100, 100, ['mir']]);
 });
+test('o tempo de cada módulo soma o total, e as lições não aparecem nos jogos', () => {
+  const l = (x) => ({ v: 1, modulo: 'ingles', dia: H, ativo: 40, completa: true, dados: { licao: 'animais-1', erros: 1, dicas: 0 }, ...x });
+  const r = resume([l(), l({ ativo: 5 }), l({ dia: '2026-12-01' }), s('mir'), s('cof', { ativo: 7 })], { hoje: H, dias: 7 });
+  assert.deepEqual([r.modulos, r.ativo, r.jogos.map((j) => j.id)], [{ jogos: 67, ingles: 45 }, 112, ['mir', 'cof']]);
+  assert.deepEqual(resume([], { hoje: H, dias: 7 }).modulos, { jogos: 0, ingles: 0 });
+});
 test('lista vazia', () => {
   const r = resume([], { hoje: H, dias: 30 }); assert.deepEqual([r.ativo, r.porDia.length, r.jogos], [0, 30, []]);
 });
