@@ -142,3 +142,7 @@ test('relógio adiantado: um jogo gravado no futuro não ganha para sempre', () 
   // poucas horas de diferença são normais entre aparelhos
   assert.equal(valida({ ...novo(), jogos: { mir: J({ t: agora + 36e5 }) } }).jogos.mir.t, agora + 36e5);
 });
+test('nome: a mudança nova ganha mesmo no mesmo instante ou com o relógio atrasado', async () => {
+  const { p, le } = await comArmazem({ ...novo(), t: 5, nome: 'Zé', nt: Date.now() + 36e5 });
+  for (const nome of ['Ana', '', 'Rui', '']) { p.mudaNome(nome); assert.equal(le().nome, nome); }
+});

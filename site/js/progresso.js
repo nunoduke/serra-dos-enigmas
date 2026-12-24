@@ -120,7 +120,8 @@ export const guarda = () => {
 };
 export const mudaNome = (nome) => {
   S.nome = nome;
-  S.nt = Date.now();
+  // sempre depois da mudança anterior, mesmo no mesmo instante ou com o relógio atrasado
+  S.nt = Math.max(Date.now(), (S.nt || 0) + 1);
   guarda();
 };
 /** Troca o progresso pelo que veio da junção, sem o marcar como alterado agora. */
