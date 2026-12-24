@@ -3,7 +3,7 @@ import { pick, rng } from './acaso.js';
 import { lince } from './desenhos.js';
 import { G } from './jogos/indice.js';
 import { daSemana, seg } from './calendario.js';
-import { S, anota, arca, guarda, jogo } from './progresso.js';
+import { S, ajusta, anota, arca, guarda, jogo } from './progresso.js';
 import { home, ver } from './casa.js';
 
 export let X = null;
@@ -19,7 +19,7 @@ const fala = (t, c = '') => {
   lido = t;
 };
 export const joga = (x) => {
-  X = { ...x, n: 0, er: 0, di: 0, seed: x.m == 'dia' ? x.d : x.m == 'sem' ? x.w : 't' + Math.random() };
+  X = { ...x, n: 0, er: 0, di: 0, dif: 0, seed: x.m == 'dia' ? x.d : x.m == 'sem' ? x.w : 't' + Math.random() };
   if (x.m == 'sem') X.id = daSemana(x.w)[x.k];
   else X.l = jogo(X.id).l;
   X.tot = G[X.id].desenha ? 1 : 3;
@@ -32,6 +32,7 @@ const ronda = () => {
   const g = G[X.id],
     me = X;
   X.fim = 0;
+  X.vista = false;
   X.p = g.gera(rng(`${X.seed}|${X.id}|${X.l}|${X.n}`), X.l);
   $('gn').textContent = X.m == 'sem' ? `Arca da semana: ${g.nome}` : g.nome;
   $('pts').innerHTML =
@@ -100,18 +101,7 @@ const fecha = () => {
   j.t = Date.now();
   if (limpo) j.lim++;
   anota(j, limpo);
-  if (X.m != 'sem') {
-    j.up = limpo ? j.up + 1 : 0;
-    j.dn = X.er > 3 ? j.dn + 1 : 0;
-    if (j.up > 2 && j.l < 3) {
-      j.l++;
-      j.up = 0;
-      ex = ` Passaste ao nível ${j.l} neste jogo!`;
-    } else if (j.dn > 1 && j.l > 1) {
-      j.l--;
-      j.dn = j.up = 0;
-    }
-  }
+  if (X.m != 'sem' && ajusta(j, { erros: X.er, dicas: X.dif })) ex = ` Passaste ao nível ${j.l} neste jogo!`;
   if (X.m == 'dia') {
     const a = (S.dias[X.d] ??= []),
       w = seg(X.d),
@@ -147,6 +137,9 @@ $('cont').onclick = () => {
 };
 const contaDica = () => {
   X.di++;
+  // na escolha múltipla a dica é sempre a mesma: voltar a lê-la não é mais uma ajuda
+  if (G[X.id].desenha || !X.vista) X.dif++;
+  X.vista = true;
   reg.dica();
 };
 $('dica').onclick = () => {

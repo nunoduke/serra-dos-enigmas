@@ -1,7 +1,7 @@
 {
   "name": "Serra dos Enigmas",
   "short_name": "Serra",
-  "description": "Jogos de lógica para crianças, em português de Portugal.",
+  "description": "Jogos de lógica e primeiras palavras de inglês para crianças dos 7 aos 10 anos, em português de Portugal.",
   "lang": "pt-PT",
   "start_url": "./",
   "scope": "./",

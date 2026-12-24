@@ -1,6 +1,6 @@
 # Serra dos Enigmas
 
-Jogos de lógica e primeiras palavras de inglês para crianças a partir dos 7 anos. Site estático em `site/`, módulos ES nativos, sem build. A única dependência externa é o Firebase (login Google e progresso na conta), carregado do CDN da Google só depois de o ecrã estar pronto.
+Jogos de lógica e primeiras palavras de inglês para crianças dos 7 aos 10 anos. Site estático em `site/`, módulos ES nativos, sem build. A única dependência externa é o Firebase (login Google e progresso na conta), carregado do CDN da Google só depois de o ecrã estar pronto.
 
 O que a aplicação faz está em `docs/funcional.md`; como está construída, em `docs/tecnica.md`. Ao mudar um comportamento, atualiza-os também.
 

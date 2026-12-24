@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { doDia, daSemana, mais, seg } from '../site/js/calendario.js';
-import { anota, arca, conquistas, exporta, junta, le, novo, valida } from '../site/js/progresso.js';
+import { ajusta, anota, arca, conquistas, exporta, junta, le, novo, valida } from '../site/js/progresso.js';
 import { IDS } from '../site/js/jogos/indice.js';
 
 test('quatro jogos diferentes por dia, e todos aparecem numa semana', () => {
@@ -171,4 +171,18 @@ test('arca: abre com 20 desafios da própria semana, em quaisquer dias', () => {
 test('arca: a que já estava começada continua aberta', () => {
   assert.equal(arca({ ...novo(), sem: { '2026-12-28': 1 } }, '2026-12-28').aberta, true);
   assert.equal(arca({ ...novo(), sem: { '2026-12-21': 3 } }, '2026-12-28').aberta, false);
+});
+
+const serie = (j, ...xs) => xs.map(([erros, dicas]) => ajusta(j, { erros, dicas }));
+test('nível: sobe depois de três séries seguidas sem erros nem dicas, até ao 3', () => {
+  const j = J({}); assert.deepEqual(serie(j, [0, 0], [0, 0], [0, 0]), [false, false, true]); assert.deepEqual([j.l, j.up], [2, 0]);
+  serie(j, [0, 0], [0, 0], [0, 1], [0, 0], [0, 0]); assert.equal(j.l, 2, 'uma dica recomeça a conta');
+  assert.deepEqual(serie(j, [0, 0], [0, 0], [0, 0], [0, 0]), [true, false, false, false]); assert.equal(j.l, 3);
+});
+test('nível: desce depois de duas séries seguidas com muitos erros, muitas dicas ou os dois juntos', () => {
+  for (const x of [[4, 0], [0, 4], [2, 2], [1, 3]]) { const j = J({ l: 3 }); assert.deepEqual(serie(j, x), [false]); assert.equal(j.l, 3); assert.deepEqual(serie(j, x), [false]); assert.deepEqual([j.l, j.dn, j.up], [2, 0, 0], String(x)); }
+});
+test('nível: não desce com pouca ajuda, com uma série boa pelo meio, nem abaixo do 1', () => {
+  for (const xs of [[[0, 3], [3, 0], [1, 2], [2, 1]], [[0, 4], [0, 1], [0, 4]]]) { const j = J({ l: 2 }); serie(j, ...xs); assert.equal(j.l, 2); }
+  const j = J({}); serie(j, [9, 9], [9, 9], [9, 9]); assert.equal(j.l, 1);
 });

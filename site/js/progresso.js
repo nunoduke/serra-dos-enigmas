@@ -142,6 +142,23 @@ export const anota = (j, limpo) => {
   j.rec = Math.max(j.rec || 0, j.seg);
   j.max = Math.max(j.max || 1, j.l);
 };
+/** Quantos erros e dicas, somados, fazem de uma série uma série difícil. */
+const MUITA_AJUDA = 4;
+/** Acerta o nível no fim de uma série: sobe com três seguidas limpas, desce com duas seguidas difíceis. Diz se subiu. */
+export const ajusta = (j, { erros, dicas }) => {
+  j.up = erros || dicas ? 0 : j.up + 1;
+  j.dn = erros + dicas >= MUITA_AJUDA ? j.dn + 1 : 0;
+  if (j.up > 2 && j.l < 3) {
+    j.l++;
+    j.up = 0;
+    return true;
+  }
+  if (j.dn > 1 && j.l > 1) {
+    j.l--;
+    j.dn = j.up = 0;
+  }
+  return false;
+};
 const PARA_ARCA = 20;
 /** A arca da semana que começa em `w`: abre com 20 dos 28 desafios, para se poder falhar dias. Se já foi começada, fica aberta. */
 export const arca = (p, w) => {

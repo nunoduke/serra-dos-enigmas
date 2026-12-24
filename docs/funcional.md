@@ -15,9 +15,22 @@ O que a Serra dos Enigmas faz e que regras segue, visto por quem a usa. Para sab
 
 | Quem | O que faz |
 |---|---|
-| **Criança**, a partir dos 7 anos | Joga e aprende inglês, sozinha ou acompanhada |
+| **Criança**, dos 7 aos 10 anos | Joga e aprende inglês, sozinha ou acompanhada |
 | **Adulto junto da criança** | Usa a Área dos pais, no aparelho dela |
 | **Pai ou mãe com conta autorizada** | Vê os indicadores no seu próprio aparelho |
+
+### A idade
+
+A aplicação está pensada para **7 a 10 anos**. É uma avaliação do que cada nível pede, não um limite.
+
+| Idade | O que esperar |
+|---|---|
+| 5–6 | Só com um adulto ao lado, porque é preciso ler. O inglês e o nível 1 dos jogos já servem |
+| 7–8 | Joga sozinha, sobretudo nos níveis 1 e 2. A Balança e O Miradouro são os que mais podem custar |
+| 9–10 | Chega ao nível 3 e às arcas mais difíceis. No inglês, já conhecerá algumas palavras da escola |
+| Mais de 10 | Os jogos podem ficar fáceis depressa: há só três níveis |
+
+### Princípios
 
 Toda a aplicação segue estes princípios:
 
@@ -74,7 +87,7 @@ Qualquer jogo se pode jogar livremente, as vezes que a criança quiser. Conta pa
 Cada jogo tem o seu nível, de 1 a 3, que se ajusta sozinho:
 
 - **sobe** depois de três séries seguidas sem erros nem dicas;
-- **desce** depois de duas séries seguidas com quatro ou mais erros.
+- **desce** depois de duas séries seguidas com quatro ou mais ajudas, somando erros e dicas. Nos jogos de escolha múltipla, reler a mesma dica conta uma só vez.
 
 A criança só é avisada quando sobe. A arca não mexe nos níveis.
 

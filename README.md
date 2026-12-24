@@ -1,6 +1,6 @@
 # Serra dos Enigmas
 
-Jogos de lógica e primeiras palavras de inglês para crianças a partir dos 7 anos, em português de Portugal.
+Jogos de lógica e primeiras palavras de inglês para crianças dos 7 aos 10 anos, em português de Portugal.
 
 **[Jogar agora](https://nunoduke.github.io/serra-dos-enigmas/)**, no telemóvel, no tablet ou no computador.
 
