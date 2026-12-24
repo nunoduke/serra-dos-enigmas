@@ -122,6 +122,35 @@ svg {
     transition: none !important;
   }
 }
+main.porta {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  text-align: center;
+  background: linear-gradient(var(--sky), var(--sky2) 62%);
+}
+main.porta > div {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  width: min(420px, 100%);
+}
+main.porta p {
+  font-size: 20px;
+}
+main.porta .nota {
+  font-size: 17px;
+  margin: 0;
+  color: inherit;
+}
+#em {
+  min-height: 3em;
+}
+#epintas {
+  width: 130px;
+}
 #scene {
   position: relative;
   height: clamp(500px, 74vh, 640px);

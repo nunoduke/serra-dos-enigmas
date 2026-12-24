@@ -15,7 +15,7 @@ const XY = [
   ],
   ARCA = [64, 41];
 export const ver = (v) => {
-  for (const i of ['home', 'game', 'pais']) $(i).hidden = i != v;
+  for (const i of ['entrada', 'escolha', 'painel', 'home', 'game', 'pais']) $(i).hidden = i != v;
   scrollTo(0, 0);
 };
 export const home = () => {

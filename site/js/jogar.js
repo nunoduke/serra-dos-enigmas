@@ -7,6 +7,10 @@ import { S, anota, guarda, jogo } from './progresso.js';
 import { home, ver } from './casa.js';
 
 export let X = null;
+/** Quem regista as séries. Sem conta da criança neste aparelho, ninguém regista. */
+const NINGUEM = { comeca() {}, mexeu() {}, erro() {}, dica() {}, acaba() {}, sai() {} };
+let reg = NINGUEM;
+export const liga = (registo) => (reg = registo ?? NINGUEM);
 let voz = null,
   lido = '';
 const fala = (t, c = '') => {
@@ -21,6 +25,7 @@ export const joga = (x) => {
   X.tot = G[X.id].desenha ? 1 : 3;
   ver('game');
   $('fl').innerHTML = lince;
+  reg.comeca({ jogo: X.id, nivel: X.l, modo: X.m });
   ronda();
 };
 const ronda = () => {
@@ -48,6 +53,7 @@ const ronda = () => {
     fail: (t) => {
       if (X !== me) return;
       me.er++;
+      reg.erro();
       fala(t, 'no');
     },
     win: (t) => {
@@ -85,6 +91,8 @@ const esc = (el, p, api) => {
   return () => p.h;
 };
 const fecha = () => {
+  // a dica pedida agora completou o jogo: conta antes de fechar
+  if (X.pede) contaDica();
   const j = jogo(X.id),
     limpo = !X.er && !X.di;
   let ex = '';
@@ -122,6 +130,7 @@ const fecha = () => {
   if (X.m != 'sem') $('cont').textContent = X.m == 'tre' ? 'Jogar outra vez' : 'Voltar à serra';
   else if (X.k == 2) $('cont').textContent = 'Ver a caderneta';
   guarda();
+  reg.acaba();
 };
 $('cont').onclick = () => {
   calar();
@@ -133,15 +142,23 @@ $('cont').onclick = () => {
   home();
   if (s) $('cad').scrollIntoView();
 };
-$('dica').onclick = () => {
-  const t = X.dica();
-  if (t) {
-    X.di++;
-    fala(t);
-  } else if (X.fim) X.di++;
+const contaDica = () => {
+  X.di++;
+  reg.dica();
 };
+$('dica').onclick = () => {
+  X.pede = true;
+  const t = X.dica();
+  X.pede = false;
+  if (!t) return;
+  contaDica();
+  fala(t);
+};
+// antes do próprio jogo, para o toque que acaba a série ainda contar
+$('tab').addEventListener('click', (e) => e.target.closest('button') && reg.mexeu(), true);
 $('sair').onclick = () => {
   calar();
+  reg.sai();
   X = null;
   home();
 };

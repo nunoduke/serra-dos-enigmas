@@ -1,10 +1,11 @@
 # Serra dos Enigmas
 
-Jogos de lógica para crianças a partir dos 7 anos. Site estático em `site/`, módulos ES nativos, sem build e sem dependências.
+Jogos de lógica para crianças a partir dos 7 anos. Site estático em `site/`, módulos ES nativos, sem build. A única dependência externa é o Firebase (login Google e progresso na conta), carregado do CDN da Google só depois de o ecrã estar pronto.
 
 ## Comandos
 - `npm start`: servidor local em http://localhost:8000
 - `npm test`: testes (Node 22+)
+- `cd firebase && npm ci && npm test`: regras de acesso e ligação ao Firebase, no emulador (Java 21+)
 
 ## Regras
 - Todos os textos em português de Portugal, tratando a criança por «tu», com frases curtas.
@@ -13,14 +14,20 @@ Jogos de lógica para crianças a partir dos 7 anos. Site estático em `site/`, 
 - Cada puzzle tem uma única resposta certa, verificada por teste.
 - Tudo o que é aleatório num puzzle usa o `r` recebido, nunca `Math.random()`: a mesma data dá o mesmo desafio.
 - A cor nunca é a única pista. Alvos de toque com 44 px ou mais. Testar a 360 px de largura.
-- Dados pessoais da criança nunca entram no repositório.
-- As chaves guardadas (`serra` no localStorage, ids dos jogos) não mudam: há progresso gravado com elas.
+- Dados pessoais da criança nunca entram no repositório. É público: nada de emails, nomes ou identificadores de contas, nem em testes (usa `crianca@exemplo.pt`).
+- O aparelho manda e a conta segue-o: nenhum jogo espera pela rede, e a criança não vê avisos de rede, tempo de jogo nem perdas.
+- As chaves guardadas (`serra`, `serra-conta`, `serra-fila`, `serra-rascunho` e `serra-copia` no localStorage, ids dos jogos) não mudam: há progresso gravado com elas.
+- Mudar o que se grava na conta obriga a mudar `firebase/firestore.rules`, os seus testes e as regras na consola do Firebase, antes de publicar.
 
 ## Estrutura
 - `site/js/jogos/`: um ficheiro por jogo; `indice.js` é a lista
 - `site/js/jogar.js`: ecrã de jogo, erros, dicas, níveis; `casa.js`: mapa; `pais.js`: área dos pais
 - `site/js/calendario.js`: que jogos saem em cada dia; `progresso.js`: gravação, exportar e juntar
-- `site/sw.js`: funcionamento offline
+- `site/js/app.js`: arranque, escolha do ecrã e sincronização; `entrada.js`: login; `conta.js`: que conta está no aparelho
+- `site/js/nuvem.js`: único ficheiro que fala com o Firebase; `sincroniza.js`: junta aparelho e conta; `firebase-config.js`: versão e configuração pública
+- `site/js/registo.js`: acompanha a série em jogo; `series.js`: o registo; `relogio.js`: tempo ativo; `fila.js`: registos por enviar
+- `site/sw.js`: funcionamento offline. Ao mudar a `VERSAO` do Firebase, muda-a também aqui
+- `firebase/`: regras de acesso e testes, com npm próprio; `docs/firebase-guia.md`: o que se faz na consola
 
 ## Juntar um jogo
 1. Criar `site/js/jogos/<nome>.js` com `export default { id, nome, resumo, treina, cor, icone, gera, desenha }`.

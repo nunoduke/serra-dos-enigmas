@@ -3,6 +3,9 @@ import { ri } from './acaso.js';
 import { G, IDS } from './jogos/indice.js';
 import { S, apaga, exporta, guarda, importa, jogo } from './progresso.js';
 import { home, ver } from './casa.js';
+import { ecra, leConta, textoEstado } from './conta.js';
+import { mensagem } from './entrada.js';
+import { agoraSincroniza, entraOutraVez, saiDaConta, sinc } from './app.js';
 
 let cta = 0;
 const porta = () => {
@@ -13,6 +16,8 @@ const porta = () => {
   $('conta').value = '';
 };
 $('toPais').onclick = () => {
+  // no aparelho do pai, a serra é só para experimentar
+  if (ecra(leConta()) == 'painel') return ver('painel');
   ver('pais');
   $('porta').hidden = false;
   $('dentro').hidden = true;
@@ -30,6 +35,7 @@ $('porta').onsubmit = (e) => {
   $('porta').hidden = true;
   $('dentro').hidden = false;
   relat();
+  estado();
 };
 const relat = () => {
   const ds = Object.keys(S.dias).length,
@@ -46,21 +52,68 @@ const relat = () => {
   $('nome').value = S.nome;
   $('apaga').textContent = 'Apagar todo o progresso';
 };
+/** Guarda na conta, diz como ficou e devolve-o. Se a rede estiver lenta, não fica à espera para sempre. */
+const estado = async () => {
+  $('cest').textContent = 'A guardar…';
+  $('centra').hidden = true;
+  $('csai').textContent = SAIR;
+  const lento = await Promise.race([agoraSincroniza(), new Promise((r) => setTimeout(r, 8000, true))]);
+  const e = { ...(sinc?.estado() ?? { porEnviar: 0, problema: 'sem-sessao' }) };
+  // ainda não acabou: não se pode dizer que está guardado
+  if (lento) e.problema ??= 'sem-rede';
+  $('cest').textContent = textoEstado(e);
+  $('centra').hidden = e.problema != 'sem-sessao';
+  return e;
+};
+const SAIR = 'Sair da conta';
+$('centra').onclick = async () => {
+  try {
+    await entraOutraVez();
+    relat();
+    estado();
+  } catch (e) {
+    $('cest').textContent = mensagem(e) || 'Entra outra vez para guardar o progresso.';
+  }
+};
+const sai = async (aviso) => {
+  try {
+    await saiDaConta();
+  } catch {
+    aviso.textContent = 'Precisas de internet para sair da conta.';
+  }
+};
+$('csai').onclick = async (e) => {
+  const b = e.currentTarget;
+  if (/certeza/.test(b.textContent)) return sai($('cest'));
+  b.disabled = true;
+  const x = await estado();
+  b.disabled = false;
+  if (x.porEnviar || x.problema) return (b.textContent = 'Tens a certeza? Há progresso por enviar. Toca outra vez para sair');
+  sai($('cest'));
+};
+$('exper').onclick = () => {
+  home();
+  $('toPais').textContent = 'Voltar aos indicadores';
+};
+$('psai').onclick = () => sai($('pest'));
 $('rel').onchange = (e) => {
   const j = jogo(e.target.dataset.g);
   j.l = +e.target.value;
   j.up = j.dn = 0;
   j.t = Date.now();
   guarda();
+  estado();
 };
 $('nome').onchange = (e) => {
   S.nome = e.target.value.trim();
   guarda();
+  estado();
 };
 $('apaga').onclick = (e) => {
   if (!/certeza/.test(e.target.textContent)) return (e.target.textContent = 'Tens a certeza? Toca outra vez para apagar');
   apaga();
   relat();
+  estado();
 };
 $('copia').onclick = async () => {
   const c = exporta();
@@ -78,6 +131,7 @@ $('cola').onclick = () => {
   if (ok) {
     $('codigo').value = '';
     relat();
+    estado();
   }
   $('onde').textContent = ok ? 'Progresso juntado.' : 'Este código não é válido. Copia-o outra vez do outro aparelho.';
 };

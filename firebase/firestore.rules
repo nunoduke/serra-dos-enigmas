@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function email() { return request.auth.token.email.lower(); }
+    function verificado() { return request.auth != null && request.auth.token.email_verified == true; }
+    function aut() { return get(/databases/$(db)/documents/autorizados/$(email())).data; }
+    function daFamilia(f) {
+      return verificado() && exists(/databases/$(db)/documents/autorizados/$(email())) && aut().familia == f;
+    }
+    function pai(f) { return daFamilia(f) && aut().papel == 'pai'; }
+    // Um módulo novo entra aqui e em dadosValidos.
+    function modulo(m) { return m in ['jogos']; }
+    function dadosJogos(d) {
+      return d.keys().hasOnly(['jogo','nivel','modo','erros','dicas'])
+        && d.keys().hasAll(['jogo','nivel','modo','erros','dicas'])
+        && d.jogo.matches('^[a-z]{2,12}$') && d.nivel is int && d.nivel >= 1 && d.nivel <= 4
+        && d.modo in ['dia','sem','tre']
+        && d.erros is int && d.erros >= 0 && d.erros <= 9999
+        && d.dicas is int && d.dicas >= 0 && d.dicas <= 9999;
+    }
+    function dadosValidos(r) { return r.modulo == 'jogos' && dadosJogos(r.dados); }
+    function registoValido(r) {
+      return r.keys().hasOnly(['v','modulo','dia','inicio','fim','ativo','completa','dados'])
+        && r.keys().hasAll(['v','modulo','dia','inicio','fim','ativo','completa','dados'])
+        && r.v == 1 && r.dia.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && r.inicio is int && r.fim is int && r.fim >= r.inicio
+        && r.ativo is int && r.ativo >= 0 && r.ativo <= 86400
+        && r.completa is bool && r.dados is map && dadosValidos(r);
+    }
+    match /autorizados/{e} { allow get: if verificado() && email() == e; }
+    match /familias/{f}/estado/{m} {
+      allow read: if daFamilia(f);
+      allow create, update: if daFamilia(f) && modulo(m)
+        && request.resource.data.keys().hasOnly(['progresso','apagadoEm'])
+        && request.resource.data.progresso is map && request.resource.data.apagadoEm is int
+        && (pai(f) || request.resource.data.apagadoEm == (resource == null ? 0 : resource.data.apagadoEm));
+    }
+    match /familias/{f}/registos/{id} {
+      allow create: if daFamilia(f) && registoValido(request.resource.data);
+      allow update: if daFamilia(f) && request.resource.data == resource.data;
+      allow read, delete: if pai(f);
+    }
+  }
+}

@@ -123,7 +123,7 @@ test('juntar fica com o maior recorde e não perde o nome', () => {
 - `nova({ jogo, nivel, modo }, agora, id)` → rascunho `{ id, v: 1, jogo, nivel, modo, dia, inicio, fim, ativo: 0, erros: 0, dicas: 0, mexeu: false }`, com `dia` em data local (usa `iso` de `calendario.js`).
 - `fecha(rascunho, { fim, ativo, completa })` → `{ id, serie }`, em que `serie` é o registo a enviar: `{ v: 1, modulo: 'jogos', dia, inicio, fim, ativo, completa, dados: { jogo, nivel, modo, erros, dicas } }`, sem mais campos; devolve `null` se não está completa e `mexeu` é falso.
 
-- [ ] **1. Escrever os testes que falham:**
+- [x] **1. Escrever os testes que falham:**
 
 ```js
 test('relógio: pára após dois minutos sem toques e retoma', () => {
@@ -150,10 +150,10 @@ test('série: abrir e sair sem mexer não se regista', () => {
 });
 ```
 
-- [ ] **2. Correr** `node --test testes/series.test.js`. Esperado: falha por módulo inexistente.
-- [ ] **3. Implementar.** `fecha` garante `fim >= inicio`.
-- [ ] **4. Correr** `npm test`. Esperado: tudo passa.
-- [ ] **5. Preparar.**
+- [x] **2. Correr** `node --test testes/series.test.js`. Esperado: falha por módulo inexistente.
+- [x] **3. Implementar.** `fecha` garante `fim >= inicio`.
+- [x] **4. Correr** `npm test`. Esperado: tudo passa.
+- [x] **5. Preparar.**
 
 ### Tarefa 4: fila de séries por enviar
 
@@ -161,25 +161,27 @@ test('série: abrir e sair sem mexer não se regista', () => {
 
 **Produz:** `fila(armazem = localStorage)` → `{ poe(id, serie), lista(), tira(id), limpaAntes(ms) }`, na chave `serra-fila`. `lista()` devolve `[{ id, serie }]`. Lê sempre do armazém, para dois separadores não se pisarem.
 
-- [ ] **1. Escrever os testes que falham**, com um armazém falso (`getItem`/`setItem` sobre um `Map`):
+- [x] **1. Escrever os testes que falham**, com um armazém falso (`getItem`/`setItem` sobre um `Map`):
   - `pôr duas vezes o mesmo id fica uma vez`: `lista().length === 1`.
   - `tira só a que foi enviada`: com `a` e `b`, `tira('a')` deixa `['b']`.
   - `conteúdo estragado conta como fila vazia`: com `serra-fila = '{x'`, `lista()` dá `[]` e `poe` volta a funcionar.
   - `armazém cheio não rebenta`: `setItem` lança; `assert.doesNotThrow(() => f.poe('a', s))`.
   - `limpaAntes(100)` tira a série com `inicio: 99` e deixa a de `inicio: 100`.
-- [ ] **2. Correr** `node --test testes/fila.test.js`. Esperado: falha por módulo inexistente.
-- [ ] **3. Implementar.**
-- [ ] **4. Correr** `npm test`. Esperado: tudo passa.
-- [ ] **5. Preparar.**
+- [x] **2. Correr** `node --test testes/fila.test.js`. Esperado: falha por módulo inexistente.
+- [x] **3. Implementar.**
+- [x] **4. Correr** `npm test`. Esperado: tudo passa.
+- [x] **5. Preparar.**
 
 ### Tarefa 5: regras de acesso
+
+> **Decisão:** `firebase-tools` fica na 15.40.0, a última que aceita Java 21 (a 16 pede Java 25).
 
 **Ficheiros:** criar `firebase/firestore.rules`, `firebase/firebase.json`, `firebase/package.json`, `firebase/regras.test.js`; alterar `.github/workflows/deploy.yml`.
 
 **Produz:** os caminhos `autorizados/{email}`, `familias/{f}/estado/{modulo}` (`{ progresso, apagadoEm }`) e `familias/{f}/registos/{id}`. `{modulo}` só pode ser `jogos`.
 
-- [ ] **1. Preparar o emulador.** Dependências só em `firebase/`: `firebase-tools`, `firebase`, `@firebase/rules-unit-testing`. Script `test`: `firebase emulators:exec --only firestore "node --test regras.test.js"`, com o projeto `demo-serra`. Confirmar a versão de Java que o emulador pede. Se a do computador não servir, **não a mudar**: usar uma à parte ou correr só no GitHub Actions, e dizê-lo.
-- [ ] **2. Escrever os testes que falham.** Contas: criança e pai de `f1`, pai de `f2`, conta sem autorização, email por verificar, sem login.
+- [x] **1. Preparar o emulador.** Dependências só em `firebase/`: `firebase-tools`, `firebase`, `@firebase/rules-unit-testing`. Script `test`: `firebase emulators:exec --only firestore "node --test regras.test.js"`, com o projeto `demo-serra`. Confirmar a versão de Java que o emulador pede. Se a do computador não servir, **não a mudar**: usar uma à parte ou correr só no GitHub Actions, e dizê-lo.
+- [x] **2. Escrever os testes que falham.** Contas: criança e pai de `f1`, pai de `f2`, conta sem autorização, email por verificar, sem login.
 
 | Quem | O quê | Esperado |
 |---|---|---|
@@ -197,8 +199,8 @@ test('série: abrir e sair sem mexer não se regista', () => {
 | pai | ler, listar e apagar registos | aceite |
 | criança | registo com campo a mais ou a menos (fora e dentro de `dados`), `ativo: -1`, `nivel: 5`, `modo: 'x'`, `fim < inicio` | recusado |
 
-- [ ] **3. Correr** `npm test` em `firebase/` com regras que recusam tudo. Esperado: falham as linhas «aceite».
-- [ ] **4. Escrever as regras:**
+- [x] **3. Correr** `npm test` em `firebase/` com regras que recusam tudo. Esperado: falham as linhas «aceite».
+- [x] **4. Escrever as regras:**
 
 ```
 rules_version = '2';
@@ -247,11 +249,13 @@ service cloud.firestore {
 }
 ```
 
-- [ ] **5. Correr** outra vez. Esperado: passam todas as linhas da tabela.
-- [ ] **6. No workflow,** acrescentar o trabalho `regras` (Java que o emulador pede, `npm ci` e `npm test` em `firebase/`), e `publicar` passa a precisar de `testar` e `regras`.
-- [ ] **7. Preparar,** com o `package-lock.json` de `firebase/`.
+- [x] **5. Correr** outra vez. Esperado: passam todas as linhas da tabela.
+- [x] **6. No workflow,** acrescentar o trabalho `regras` (Java que o emulador pede, `npm ci` e `npm test` em `firebase/`), e `publicar` passa a precisar de `testar` e `regras`.
+- [x] **7. Preparar,** com o `package-lock.json` de `firebase/`.
 
 ### Tarefa 6: ligação ao Firebase
+
+> **Decisões:** usa `firebase-firestore-lite.js`, porque o completo fica à espera sem rede em vez de dar erro; `unknown` conta como `sem-rede`; os registos do SDK estão calados, porque mostravam o email na consola. `firebase/nuvem.test.js` corre o `nuvem.js` verdadeiro contra o emulador.
 
 **Ficheiros:** criar `site/js/nuvem.js`, `testes/nuvem.test.js`; alterar `site/sw.js`.
 
@@ -265,7 +269,7 @@ service cloud.firestore {
 - `enviaRegisto(familia, id, registo): Promise<void>`; falha com `code` `'sem-rede' | 'sem-sessao' | 'recusada'`.
 - `codigo(erro): string`: função pura que traduz os códigos do Firebase.
 
-- [ ] **1. Escrever os testes que falham:**
+- [x] **1. Escrever os testes que falham:**
 
 ```js
 test('códigos do Firebase viram os nossos', () => {
@@ -280,12 +284,14 @@ test('códigos do Firebase viram os nossos', () => {
 test('importar nuvem.js não toca na rede', async () => { await import('../site/js/nuvem.js?x'); });
 ```
 
-- [ ] **2. Correr** `node --test testes/nuvem.test.js`. Esperado: falha por módulo inexistente.
-- [ ] **3. Implementar.** Imports dinâmicos de `https://www.gstatic.com/firebasejs/${VERSAO}/firebase-{app,auth,firestore}.js`. Firestore sem cache própria, porque a fila é nossa. Em `entra`, depois da janela, ler `autorizados/{email}`; se não existir ou for recusado, apagar o utilizador acabado de criar, terminar a sessão e falhar com `sem-autorizacao`. Sem sessão, `enviaRegisto` e `trocaProgresso` falham com `sem-sessao` antes de irem à rede. O email nunca é guardado nem escrito na consola.
-- [ ] **4. Correr** `npm test`. Esperado: tudo passa.
-- [ ] **5. Preparar.**
+- [x] **2. Correr** `node --test testes/nuvem.test.js`. Esperado: falha por módulo inexistente.
+- [x] **3. Implementar.** Imports dinâmicos de `https://www.gstatic.com/firebasejs/${VERSAO}/firebase-{app,auth,firestore}.js`. Firestore sem cache própria, porque a fila é nossa. Em `entra`, depois da janela, ler `autorizados/{email}`; se não existir ou for recusado, apagar o utilizador acabado de criar, terminar a sessão e falhar com `sem-autorizacao`. Sem sessão, `enviaRegisto` e `trocaProgresso` falham com `sem-sessao` antes de irem à rede. O email nunca é guardado nem escrito na consola.
+- [x] **4. Correr** `npm test`. Esperado: tudo passa.
+- [x] **5. Preparar.**
 
 ### Tarefa 7: sincronização
+
+> **Decisão:** um progresso de versão desconhecida na conta nunca é escrito por cima; a sincronização pára sem mexer em nada.
 
 **Ficheiros:** criar `site/js/sincroniza.js`, `testes/sincroniza.test.js`; alterar `site/sw.js`.
 
@@ -293,7 +299,7 @@ test('importar nuvem.js não toca na rede', async () => { await import('../site/
 
 **Produz:** `sincroniza({ nuvem, fila, familia, modulo, le, grava, copia })` → `{ corre(): Promise<void>, estado(): { porEnviar: number, problema: null | 'sem-rede' | 'sem-sessao' } }`. `le()` devolve o progresso local, `grava(p)` substitui-o, `copia(p)` guarda `serra-copia` uma só vez. Duas chamadas ao mesmo tempo partilham a mesma execução.
 
-- [ ] **1. Escrever os testes que falham,** com uma nuvem falsa em memória:
+- [x] **1. Escrever os testes que falham,** com uma nuvem falsa em memória:
   - `primeira vez: junta o progresso do aparelho ao da conta`: local com o dia `2026-12-24: [0]`, conta com `[3]` → os dois lados ficam com `[0, 3]`, e `copia` foi chamada antes de `grava`.
   - `sem rede: nada se perde`: `enviaRegisto` falha com `sem-rede` → `porEnviar === 1`, `problema === 'sem-rede'`, `corre()` não lança.
   - `uma série recusada não trava as outras`: `a` recusada, `b` aceite → fica só `a` na fila e `b` chegou.
@@ -301,12 +307,14 @@ test('importar nuvem.js não toca na rede', async () => { await import('../site/
   - `resposta perdida`: a nuvem grava e falha com `sem-rede`; ao repetir, há uma só série com esse id.
   - `limpeza total noutro aparelho`: `apagadoEm: 500` e progresso remoto com `r: 500` → saem da fila as séries com `inicio < 500`, ficam as outras, e o progresso local fica como o remoto.
   - `duas chamadas seguidas enviam uma vez`.
-- [ ] **2. Correr** `node --test testes/sincroniza.test.js`. Esperado: falha por módulo inexistente.
-- [ ] **3. Implementar** por esta ordem: `trocaProgresso`, `limpaAntes(apagadoEm)`, depois as séries uma a uma. Erros `sem-rede` e `sem-sessao` param a passagem; `recusada` passa à seguinte. O progresso local relê-se no momento de juntar, porque ela pode ter acabado uma série entretanto.
-- [ ] **4. Correr** `npm test`. Esperado: tudo passa.
-- [ ] **5. Preparar.**
+- [x] **2. Correr** `node --test testes/sincroniza.test.js`. Esperado: falha por módulo inexistente.
+- [x] **3. Implementar** por esta ordem: `trocaProgresso`, `limpaAntes(apagadoEm)`, depois as séries uma a uma. Erros `sem-rede` e `sem-sessao` param a passagem; `recusada` passa à seguinte. O progresso local relê-se no momento de juntar, porque ela pode ter acabado uma série entretanto.
+- [x] **4. Correr** `npm test`. Esperado: tudo passa.
+- [x] **5. Preparar.**
 
 ### Tarefa 8: entrada e conta no aparelho
+
+> **Decisões:** `estado().problema` também pode ser `outro` (a conta recusou o progresso), para nunca dizer «Tudo guardado» sem ser verdade. Até à tarefa 12, `#painel` é um ecrã simples com «Experimentar os jogos» e «Sair da conta». Sair da conta sem rede não é possível, porque a sessão da Google ficaria aberta.
 
 **Ficheiros:** criar `site/js/conta.js`, `site/js/entrada.js`, `testes/conta.test.js`; alterar `site/index.html`, `site/js/app.js`, `site/js/casa.js` (`ver`), `site/js/pais.js`, `site/css/estilo.css`, `site/sw.js`.
 
@@ -316,9 +324,9 @@ test('importar nuvem.js não toca na rede', async () => { await import('../site/
 - `conta.js`: `leConta()`, `guardaConta({ uid, familia, papel, uso })`, `esqueceConta()`, com `uso: 'crianca' | 'painel' | null`; e `ecra(conta)` → `'entrada' | 'escolha' | 'home' | 'painel'`.
 - `app.js`: `export const sinc` (ou `null`) e `export const agoraSincroniza = () => void`, que nunca lança.
 
-- [ ] **1. Escrever os testes que falham** para `ecra`: sem conta → `entrada`; conta estragada → `entrada`; criança → `home`; pai sem `uso` → `escolha`; pai com `painel` → `painel`; pai com `crianca` → `home`.
-- [ ] **2. Correr** `node --test testes/conta.test.js`. Esperado: falha por módulo inexistente.
-- [ ] **3. Implementar a lógica e os ecrãs.** `#home` passa a começar escondido no HTML. Textos exatos:
+- [x] **1. Escrever os testes que falham** para `ecra`: sem conta → `entrada`; conta estragada → `entrada`; criança → `home`; pai sem `uso` → `escolha`; pai com `painel` → `painel`; pai com `crianca` → `home`.
+- [x] **2. Correr** `node --test testes/conta.test.js`. Esperado: falha por módulo inexistente.
+- [x] **3. Implementar a lógica e os ecrãs.** `#home` passa a começar escondido no HTML. Textos exatos:
 
 | Situação | Texto |
 |---|---|
@@ -332,12 +340,14 @@ test('importar nuvem.js não toca na rede', async () => { await import('../site/
 | Área dos pais | botão «Sair da conta»; junto ao nome: «Usa uma alcunha: fica guardada na conta.» |
 
   O botão de entrar só fica ativo depois de `prepara()`, para a janela abrir logo no toque. Até lá diz «A preparar…». «Sair da conta» tenta sincronizar primeiro; se houver séries por enviar, avisa e pede segundo toque, como já faz «Apagar todo o progresso». O progresso e a fila ficam no aparelho.
-- [ ] **4. Ligar a sincronização:** ao abrir, no evento `online`, e quando a página volta a ficar visível. Só com `uso` ou papel `crianca`. Depois de juntar, se a serra estiver visível, redesenhar com `home()`.
-- [ ] **5. Correr** `npm test`. Esperado: tudo passa.
-- [ ] **6. Verificar no Chrome a 360 px,** em claro e escuro: entrada, cancelar, sem rede, escolha do pai, e abrir já com conta e sem rede (a serra abre logo).
-- [ ] **7. Preparar.**
+- [x] **4. Ligar a sincronização:** ao abrir, no evento `online`, e quando a página volta a ficar visível. Só com `uso` ou papel `crianca`. Depois de juntar, se a serra estiver visível, redesenhar com `home()`.
+- [x] **5. Correr** `npm test`. Esperado: tudo passa.
+- [x] **6. Verificar no Chrome a 360 px,** em claro e escuro: entrada, cancelar, sem rede, escolha do pai, e abrir já com conta e sem rede (a serra abre logo).
+- [x] **7. Preparar.**
 
 ### Tarefa 9: registar as séries enquanto se joga
+
+> **Decisões:** `jogar.js` recebe o registo por `liga(registo)`. O rascunho só existe com a página escondida; se já lá estiver o de outro separador, esse fecha primeiro como desistência. Uma dica que completa o jogo conta antes de a série fechar. No Cofre, as primeiras cinco tentativas falhadas não contam como erros, tal como já era.
 
 **Ficheiros:** criar `site/js/registo.js`, `testes/registo.test.js`; alterar `site/js/jogar.js`, `site/js/app.js`, `site/sw.js`.
 
@@ -345,27 +355,29 @@ test('importar nuvem.js não toca na rede', async () => { await import('../site/
 
 **Produz:** `registo({ armazem, fila, agora, novoId, aoFechar })` → `{ comeca({ jogo, nivel, modo }), mexeu(), erro(), dica(), toque(), acaba(), sai(), esconde(), mostra(), recupera() }`. `erro()` e `dica()` também contam como `mexeu()`. O rascunho vive em `serra-rascunho`. `novoId` é `crypto.randomUUID`.
 
-- [ ] **1. Escrever os testes que falham:**
+- [x] **1. Escrever os testes que falham:**
   - `série completa`: `comeca`, `mexeu`, `erro`, `dica`, `acaba` → uma série com `completa: true, erros: 1, dicas: 1`, e `sai()` a seguir não cria outra.
   - `sair a meio`: `comeca`, `mexeu`, `sai` → `completa: false`.
   - `esconder e voltar é a mesma série`: um só registo, sem o tempo escondido.
   - `telemóvel fecha a aplicação`: `esconde`, e num registo novo sobre o mesmo armazém `recupera()` → uma desistência e o rascunho apagado.
   - `segundo separador ficou com o rascunho`: depois de `esconde`, outro registo faz `recupera()`; o primeiro faz `mostra`, `mexeu`, `acaba` → duas séries com ids diferentes, e a soma dos `ativo` não conta tempo repetido.
-- [ ] **2. Correr** `node --test testes/registo.test.js`. Esperado: falha por módulo inexistente.
-- [ ] **3. Implementar.** Em `mostra()`, se o rascunho já não estiver no armazém, começa uma série nova com id novo e contagens a zero.
-- [ ] **4. Ligar em `jogar.js`:** `comeca` em `joga` (o nível é `X.l`); `mexeu` em cada toque num botão dentro de `#tab`; `erro` em `api.fail`; `dica` onde hoje sobe `X.di`; `acaba` em `fecha`; `sai` no botão «Sair». Em `app.js`: `toque` em `pointerdown` e `keydown`, `esconde`/`mostra` em `visibilitychange`, `esconde` em `pagehide`, `recupera` ao arrancar. Em `uso: 'painel'` nada é registado. Cada fecho chama `agoraSincroniza()`.
-- [ ] **5. Correr** `npm test`. Esperado: tudo passa.
-- [ ] **6. Verificar no Chrome:** uma série completa e uma abandonada de um jogo de escolha e de um de tabuleiro. Ver `serra-fila` com os valores certos.
-- [ ] **7. Preparar.**
+- [x] **2. Correr** `node --test testes/registo.test.js`. Esperado: falha por módulo inexistente.
+- [x] **3. Implementar.** Em `mostra()`, se o rascunho já não estiver no armazém, começa uma série nova com id novo e contagens a zero.
+- [x] **4. Ligar em `jogar.js`:** `comeca` em `joga` (o nível é `X.l`); `mexeu` em cada toque num botão dentro de `#tab`; `erro` em `api.fail`; `dica` onde hoje sobe `X.di`; `acaba` em `fecha`; `sai` no botão «Sair». Em `app.js`: `toque` em `pointerdown` e `keydown`, `esconde`/`mostra` em `visibilitychange`, `esconde` em `pagehide`, `recupera` ao arrancar. Em `uso: 'painel'` nada é registado. Cada fecho chama `agoraSincroniza()`.
+- [x] **5. Correr** `npm test`. Esperado: tudo passa.
+- [x] **6. Verificar no Chrome:** uma série completa e uma abandonada de um jogo de escolha e de um de tabuleiro. Ver `serra-fila` com os valores certos.
+- [x] **7. Preparar.**
 
 ### Tarefa 10: offline, documentação e publicação
 
+> **Visto na tarefa 8:** o GitHub Pages deixa o navegador guardar os ficheiros 10 minutos. Logo a seguir a publicar pode haver mistura de versões, e agora isso dá um ecrã em branco, porque `#home` começa escondido. No `sw.js`, pedir os ficheiros do site com `cache: 'no-cache'`, também na instalação, e testar a passagem da versão publicada para a nova.
+
 **Ficheiros:** alterar `site/sw.js`, `testes/offline.test.js`, `CLAUDE.md`, `README.md`.
 
-- [ ] **1. Escrever o teste que falha:** `sw.js` contém `/firebasejs/${VERSAO}/`, com a `VERSAO` importada de `firebase-config.js`.
-- [ ] **2. Implementar no `sw.js`:** guardar primeiro da cache os três ficheiros do Firebase dessa versão, só de `www.gstatic.com`. Tentar guardá-los na instalação **sem** a fazer falhar se não houver rede para eles. Os outros endereços externos continuam a passar ao lado. Mudar o nome da cache para `serra-v2`, porque o anterior apaga-se sozinho.
-- [ ] **3. Atualizar `CLAUDE.md` e `README.md`:** o Firebase é a única dependência externa; os módulos novos; como correr os testes das regras; onde fica o progresso; o guia.
-- [ ] **4. Correr** `npm test` e os testes de `firebase/`. Esperado: tudo passa.
+- [x] **1. Escrever o teste que falha:** `sw.js` contém `/firebasejs/${VERSAO}/`, com a `VERSAO` importada de `firebase-config.js`.
+- [x] **2. Implementar no `sw.js`:** guardar primeiro da cache os três ficheiros do Firebase dessa versão, só de `www.gstatic.com`. Tentar guardá-los na instalação **sem** a fazer falhar se não houver rede para eles. Os outros endereços externos continuam a passar ao lado. Mudar o nome da cache para `serra-v2`, porque o anterior apaga-se sozinho.
+- [x] **3. Atualizar `CLAUDE.md` e `README.md`:** o Firebase é a única dependência externa; os módulos novos; como correr os testes das regras; onde fica o progresso; o guia.
+- [x] **4. Correr** `npm test` e os testes de `firebase/`. Esperado: tudo passa.
 - [ ] **5. O dono faz o passo 7 do guia:** regras coladas, contas autorizadas, criação de utilizadores desligada. Confirmar que uma conta não autorizada recebe a mensagem certa.
 - [ ] **6. Verificar de ponta a ponta em `localhost`:** entrar, jogar, desligar a rede, jogar mais duas séries, recarregar offline, ligar a rede e ver as três séries na consola do Firebase, uma vez cada. Entrar noutro perfil do Chrome e ver o mesmo progresso.
 - [ ] **7. Pedir autorização para commit e push,** acompanhar o deploy e repetir uma série no site publicado.

@@ -54,15 +54,15 @@ Estes quatro valores podem ser públicos: só identificam o projeto. Quem proteg
 
 Só depois de o teste correr bem e de as regras estarem escritas.
 
-1. **Firestore → Rules**: cola o conteúdo de `firebase/firestore.rules` e publica.
-2. **Firestore → Data**: cria a coleção `autorizados`, com um documento por conta. O nome do documento é o email em minúsculas.
+1. **Firestore → Rules**: apaga o que lá está, cola todo o conteúdo de `firebase/firestore.rules` e carrega em **Publish**.
+2. **Firestore → Data → Start collection**: chama-lhe `autorizados`. Cria um documento por conta, o teu e o da criança. Em **Document ID** põe o email completo, em minúsculas; não uses o ID automático.
 
    | Campo | Tipo | Valor |
    |---|---|---|
-   | `familia` | string | um código à tua escolha, igual nos dois documentos, sem nomes |
+   | `familia` | string | um código à tua escolha, sem nomes, espaços nem barras, **exatamente igual** nos dois documentos |
    | `papel` | string | `crianca` ou `pai` |
 
-3. Depois de as duas contas terem entrado uma vez: **Authentication → Settings → User actions**, e desliga a criação de contas pelos utilizadores.
+3. Só depois de as duas contas terem entrado uma vez na aplicação: **Authentication → Settings → User actions**, e desliga a criação de contas pelos utilizadores.
 
 ## Fontes
 
