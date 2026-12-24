@@ -11,11 +11,11 @@ import { IDS } from './jogos/indice.js';
 const CHAVE = 'serra';
 export const novo = () => ({ v: 1, t: 0, r: 0, nome: '', nt: 0, jogos: {}, dias: {}, sem: {} });
 
-const num = (x, min, max) => Math.min(max, Math.max(min, Math.floor(Number(x)) || min));
+export const num = (x, min, max) => Math.min(max, Math.max(min, Math.floor(Number(x)) || min));
 const DATA = /^\d{4}-\d\d-\d\d$/,
   GRANDE = Number.MAX_SAFE_INTEGER;
 /** Uma hora mais de um dia no futuro vem de um relógio errado: não pode ganhar às certas. */
-const hora = (x) => {
+export const hora = (x) => {
   const t = num(x, 0, GRANDE);
   return t > Date.now() + 864e5 ? 0 : t;
 };
