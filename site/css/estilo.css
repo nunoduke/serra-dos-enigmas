@@ -903,3 +903,7 @@ main.porta .nota {
   margin: 0;
   font-weight: 700;
 }
+body.sem-conta .so-conta,
+body:not(.sem-conta) .so-local {
+  display: none;
+}

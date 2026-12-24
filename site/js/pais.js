@@ -5,7 +5,7 @@ import { S, apaga, exporta, guarda, importa, jogo } from './progresso.js';
 import { home, ver } from './casa.js';
 import { ecra, leConta, textoEstado } from './conta.js';
 import { mensagem } from './entrada.js';
-import { agoraSincroniza, entraOutraVez, saiDaConta, sinc } from './app.js';
+import { agoraSincroniza, entraOutraVez, passaAConta, saiDaConta, sinc } from './app.js';
 
 let cta = 0;
 const porta = () => {
@@ -54,6 +54,7 @@ const relat = () => {
 };
 /** Guarda na conta, diz como ficou e devolve-o. Se a rede estiver lenta, não fica à espera para sempre. */
 const estado = async () => {
+  if (leConta()?.papel == 'local') return ($('cest').textContent = 'O progresso está guardado só neste aparelho.');
   $('cest').textContent = 'A guardar…';
   $('centra').hidden = true;
   $('csai').textContent = SAIR;
@@ -95,6 +96,7 @@ $('exper').onclick = () => {
   home();
   $('toPais').textContent = 'Voltar aos indicadores';
 };
+$('cpassa').onclick = () => passaAConta(); // app.js ainda não correu quando isto é lido
 $('psai').onclick = () => sai($('pest'));
 $('rel').onchange = (e) => {
   const j = jogo(e.target.dataset.g);

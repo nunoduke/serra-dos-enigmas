@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ecra, esqueceConta, guardaConta, leConta, textoEstado } from '../site/js/conta.js';
+import { SEM_CONTA, ecra, esqueceConta, guardaConta, leConta, textoEstado } from '../site/js/conta.js';
 
 const crianca = { uid: 'u', familia: 'f1', papel: 'crianca', uso: null };
 const pai = { uid: 'p', familia: 'f1', papel: 'pai', uso: null };
@@ -28,6 +28,11 @@ test('conta: guardar, ler e esquecer, sem mais nada do que o preciso', () => com
   assert.deepEqual(leConta(), { ...pai, uso: 'painel' });
   assert.ok(!m.get('serra-conta').includes('@'));
   esqueceConta(); assert.equal(leConta(), null);
+}));
+test('jogar sem conta abre a serra e lembra-se, sem família', () => comArmazem(() => {
+  assert.equal(ecra(SEM_CONTA), 'home');
+  guardaConta(SEM_CONTA); assert.deepEqual(leConta(), SEM_CONTA); assert.equal(leConta().familia, null);
+  guardaConta({ papel: 'local', familia: 'f1', uid: 'u', uso: 'painel' }); assert.deepEqual(leConta(), SEM_CONTA);
 }));
 test('conta: texto estragado ou armazém proibido não rebenta', () => {
   for (const x of ['{x', 'null', '[]', '{"uid":1}']) comArmazem(() => assert.equal(leConta(), null), x);

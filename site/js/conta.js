@@ -3,11 +3,15 @@
  * uso: 'crianca' joga e guarda na conta, 'painel' mostra indicadores, null ainda por escolher (só o pai escolhe).
  */
 const CHAVE = 'serra-conta';
+/** Quem joga sem conta: o progresso fica só neste aparelho e nada é registado. */
+export const SEM_CONTA = Object.freeze({ uid: null, familia: null, papel: 'local', uso: null });
 const texto = (x) => typeof x == 'string' && x != '';
-const valida = (c) =>
-  texto(c?.uid) && texto(c.familia) && ['crianca', 'pai'].includes(c.papel)
+const valida = (c) => {
+  if (c?.papel == 'local') return { ...SEM_CONTA };
+  return texto(c?.uid) && texto(c.familia) && ['crianca', 'pai'].includes(c.papel)
     ? { uid: c.uid, familia: c.familia, papel: c.papel, uso: ['crianca', 'painel'].includes(c.uso) ? c.uso : null }
     : null;
+};
 export const leConta = () => {
   try {
     return valida(JSON.parse(localStorage.getItem(CHAVE)));
@@ -33,7 +37,7 @@ export const esqueceConta = () => {
 export const ecra = (conta) => {
   const c = valida(conta);
   if (!c) return 'entrada';
-  if (c.papel == 'crianca' || c.uso == 'crianca') return 'home';
+  if (c.papel != 'pai' || c.uso == 'crianca') return 'home';
   return c.uso ?? 'escolha';
 };
 /** Frase para a Área dos pais. Só diz «Tudo guardado» quando a conta o confirmou. */

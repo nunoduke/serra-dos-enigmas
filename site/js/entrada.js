@@ -13,11 +13,12 @@ const MSG = {
 export const mensagem = (e) => MSG[e?.code] ?? 'Não deu para entrar. Toca outra vez.';
 
 let falhou = false;
-/** Pede a conta Google e chama `aoEntrar` com ela. */
-export const mostraEntrada = async (aoEntrar) => {
+/** Pede a conta Google e chama `aoEntrar` com ela, ou `semConta` se a pessoa preferir jogar sem uma. */
+export const mostraEntrada = async (aoEntrar, semConta) => {
   const b = $('entrar'),
     m = $('em');
   $('epintas').innerHTML = corpo;
+  $('esem').onclick = semConta; // não depende do Firebase nem da rede
   m.textContent = '';
   b.disabled = true;
   b.textContent = 'A preparar…';

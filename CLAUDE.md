@@ -16,6 +16,7 @@ Jogos de lógica para crianças a partir dos 7 anos. Site estático em `site/`, 
 - A cor nunca é a única pista. Alvos de toque com 44 px ou mais. Testar a 360 px de largura.
 - Dados pessoais da criança nunca entram no repositório. É público: nada de emails, nomes ou identificadores de contas, nem em testes (usa `crianca@exemplo.pt`).
 - O aparelho manda e a conta segue-o: nenhum jogo espera pela rede, e a criança não vê avisos de rede, tempo de jogo nem perdas.
+- Quem joga sem conta (`papel: 'local'`) não envia nem regista nada: sem `sinc` nem `reg`.
 - As chaves guardadas (`serra`, `serra-conta`, `serra-fila`, `serra-rascunho` e `serra-copia` no localStorage, ids dos jogos) não mudam: há progresso gravado com elas.
 - Mudar o que se grava na conta obriga a mudar `firebase/firestore.rules`, os seus testes e as regras na consola do Firebase, antes de publicar.
 

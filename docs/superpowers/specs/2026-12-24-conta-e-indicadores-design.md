@@ -74,6 +74,9 @@ O módulo Língua e o ecrã de escolha de módulos, avisos e limites de tempo, r
 - Conta sem autorização: «Esta conta ainda não tem entrada na serra. Pede ajuda a um adulto.» A sessão é terminada e nada é guardado.
 - «Sair da conta» fica na Área dos pais, atrás da pergunta que já existe.
 
+### Jogar sem conta (acrescentado depois)
+O ecrã de entrada tem também «Jogar sem conta», que funciona mesmo que o Firebase não carregue. O progresso fica só no aparelho: nada é enviado nem registado, e por isso não há painel. Na Área dos pais, «Entrar com a Google» volta ao ecrã de entrada e o progresso do aparelho junta-se à conta.
+
 ### Conta da criança
 
 Joga como hoje. Na primeira entrada, o progresso do aparelho junta-se ao da conta.

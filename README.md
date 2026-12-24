@@ -1,6 +1,6 @@
 # Serra dos Enigmas
 
-Nove jogos de lógica para crianças, em português de Portugal: quatro desafios por dia, uma arca por semana e treino livre. Funciona no telemóvel, tablet e computador, e offline depois da primeira entrada, que é feita com uma conta Google autorizada.
+Nove jogos de lógica para crianças, em português de Portugal: quatro desafios por dia, uma arca por semana e treino livre. Funciona no telemóvel, tablet e computador, e offline depois da primeira visita. Joga-se com uma conta Google autorizada ou sem conta.
 
 ## Correr localmente
 
@@ -19,6 +19,6 @@ Cada push para `main` corre os testes, incluindo os das regras, e publica `site/
 
 ## Progresso
 
-Fica no navegador de cada aparelho e é copiado para a conta (Cloud Firestore, em Madrid), por isso passa sozinho para os outros aparelhos. Sem internet joga-se na mesma, e o que faltar é enviado depois. Cada série jogada também fica registada: jogo, nível, tempo ativo, erros e dicas. Só as contas autorizadas pelo dono do projeto têm acesso. O pai vê os indicadores no aparelho dele, onde também pode descarregar ou apagar todos os dados.
+Quem joga sem conta tem o progresso só no navegador do aparelho, e nada é enviado. Com conta, fica também no navegador e é copiado para a conta (Cloud Firestore, em Madrid), por isso passa sozinho para os outros aparelhos. Sem internet joga-se na mesma, e o que faltar é enviado depois. Cada série jogada também fica registada: jogo, nível, tempo ativo, erros e dicas. Só as contas autorizadas pelo dono do projeto têm acesso. O pai vê os indicadores no aparelho dele, onde também pode descarregar ou apagar todos os dados.
 
 As regras do projeto e a forma de juntar jogos estão em `CLAUDE.md`.

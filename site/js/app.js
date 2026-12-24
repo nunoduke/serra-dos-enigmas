@@ -1,6 +1,6 @@
 import { $, J } from './util.js';
 import { acorda, home } from './casa.js';
-import { ecra, esqueceConta, guardaConta, leConta } from './conta.js';
+import { SEM_CONTA, ecra, esqueceConta, guardaConta, leConta } from './conta.js';
 import { mostraEntrada, mostraEscolha } from './entrada.js';
 import { fila, local } from './fila.js';
 import { liga } from './jogar.js';
@@ -68,25 +68,28 @@ const ligaRegisto = () =>
   });
 /** Abre o ecrã certo para a conta. */
 const abre = (conta) => {
-  const e = ecra(conta);
-  sinc = e == 'home' ? ligaConta(conta.familia) : null;
-  reg = e == 'home' ? ligaRegisto() : null;
+  const e = ecra(conta),
+    guardaNaConta = e == 'home' && conta.familia;
+  document.body.classList.toggle('sem-conta', conta?.papel == 'local');
+  sinc = guardaNaConta ? ligaConta(conta.familia) : null;
+  reg = guardaNaConta ? ligaRegisto() : null;
   liga(reg);
-  if (e == 'entrada') mostraEntrada((c) => aceita({ ...c, uso: null }));
+  if (e == 'entrada') mostraEntrada((c) => aceita({ ...c, uso: null }), () => aceita(SEM_CONTA));
   else if (e == 'escolha') mostraEscolha((uso) => aceita({ ...conta, uso }));
   else if (e == 'painel') {
     experimenta();
     mostraPainel({
       familia: conta.familia,
-      semSessao: () => mostraEntrada((c) => aceita({ ...c, uso: c.papel == 'pai' ? 'painel' : null })),
+      semSessao: () =>
+        mostraEntrada(
+          (c) => aceita({ ...c, uso: c.papel == 'pai' ? 'painel' : null }),
+          () => recomeca(SEM_CONTA),
+        ),
       // página nova: esta já está em modo de experimentar
-      mudaUso: () => {
-        guardaConta({ ...conta, uso: null });
-        location.reload();
-      },
+      mudaUso: () => recomeca({ ...conta, uso: null }),
     });
   } else {
-    reg.recupera();
+    reg?.recupera();
     home();
     agoraSincroniza();
   }
@@ -94,6 +97,15 @@ const abre = (conta) => {
 const aceita = (conta) => {
   guardaConta(conta);
   abre(conta);
+};
+const recomeca = (conta) => {
+  guardaConta(conta);
+  location.reload();
+};
+/** De quem joga sem conta para o ecrã de entrada. O progresso fica no aparelho e junta-se à conta. */
+export const passaAConta = () => {
+  esqueceConta();
+  location.reload();
 };
 /** Volta a entrar num aparelho que já é da criança, seja qual for a conta usada. */
 export const entraOutraVez = async () => {
