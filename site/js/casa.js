@@ -2,7 +2,7 @@ import { $, J } from './util.js';
 import { AN, corpo, coroa } from './desenhos.js';
 import { G, IDS, icone } from './jogos/indice.js';
 import { doDia, dt, hoje, mais, seg } from './calendario.js';
-import { S } from './progresso.js';
+import { S, conquistas } from './progresso.js';
 import { joga } from './jogar.js';
 
 let dia = hoje(),
@@ -64,6 +64,13 @@ export const home = () => {
     i < tot
       ? `<div style="background:${['#fff', '#ffe08a'][((i / 6) | 0) % 2]}">${`<svg viewBox="0 -8 100 106" role="img" aria-label="Cromo: ${AN[i % 6][1]}">${AN[i % 6][2]}${((i / 6) | 0) % 2 ? coroa : ''}</svg>`}</div>`
       : `<div class="no" aria-label="Cromo por descobrir">?</div>`,
+  );
+  const cs = conquistas(S);
+  $('recordes').hidden = !cs.length;
+  $('rec').innerHTML = J(
+    cs,
+    ({ id, nivel, rec }) =>
+      `<li style="background:${G[id].cor}">${icone(id)}<div><b>${G[id].nome}</b><span>Nível ${nivel}</span>${rec ? `<span>Recorde: ${rec == 1 ? '1 série' : `${rec} séries seguidas`} sem ajuda</span>` : ''}</div></li>`,
   );
 };
 $('stops').onclick = (e) => {

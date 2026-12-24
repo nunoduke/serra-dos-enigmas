@@ -110,7 +110,7 @@ Depois de entrar, escolhe uma vez por aparelho:
 
 ### Conquistas da criança
 
-Na caderneta, por jogo: nível alcançado e **maior sequência de séries sem erros nem dicas**. Mostra-se só o recorde, nunca a sequência atual nem quando acaba.
+Na caderneta, por jogo: nível mais alto a que já chegou, mesmo que o atual desça, e **maior sequência de séries sem erros nem dicas**. Mostra-se só o recorde, nunca a sequência atual nem quando acaba.
 
 ## Definições dos indicadores
 

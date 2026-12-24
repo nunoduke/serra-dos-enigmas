@@ -427,13 +427,15 @@ test('importar nuvem.js não toca na rede', async () => { await import('../site/
 
 ### Tarefa 13: recordes na caderneta
 
+> **Decisão:** o nível `l` pode descer, por isso guarda-se também `max`, o nível mais alto a que já se jogou, e é esse que a caderneta mostra. As regras do Firestore não mudam.
+
 **Ficheiros:** alterar `site/js/casa.js`, `site/js/progresso.js`, `site/css/estilo.css`, `testes/progresso.test.js`.
 
 **Produz:** `conquistas(p)` → `[{ id, nivel, rec }]`, só com jogos que tenham pelo menos uma série feita, pela ordem de `IDS`.
 
-- [ ] **1. Escrever os testes que falham:** jogo por jogar não aparece; `rec: 0` aparece só com o nível; o resultado nunca contém `seg`.
-- [ ] **2. Correr** `npm test`. Esperado: falham.
-- [ ] **3. Implementar** na secção «A minha caderneta», por baixo dos cromos: ícone, nome, «Nível 2» e, com `rec > 0`, «Recorde: 4 séries seguidas sem ajuda» (singular: «1 série sem ajuda»). Sem conquistas, a lista não aparece.
-- [ ] **4. Correr** `npm test`. Esperado: tudo passa.
-- [ ] **5. Verificar no Chrome a 360 px,** e que falhar uma série não muda nada do que ela vê.
-- [ ] **6. Pedir autorização para publicar** e acompanhar o deploy.
+- [x] **1. Escrever os testes que falham:** jogo por jogar não aparece; `rec: 0` aparece só com o nível; o resultado nunca contém `seg`.
+- [x] **2. Correr** `npm test`. Esperado: falham.
+- [x] **3. Implementar** na secção «A minha caderneta», por baixo dos cromos: ícone, nome, «Nível 2» e, com `rec > 0`, «Recorde: 4 séries seguidas sem ajuda» (singular: «1 série sem ajuda»). Sem conquistas, a lista não aparece.
+- [x] **4. Correr** `npm test`. Esperado: tudo passa.
+- [x] **5. Verificar no Chrome a 360 px,** e que falhar uma série não muda nada do que ela vê.
+- [x] **6. Pedir autorização para publicar** e acompanhar o deploy.

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { doDia, daSemana, mais, seg } from '../site/js/calendario.js';
-import { anota, exporta, junta, le, novo, valida } from '../site/js/progresso.js';
+import { anota, conquistas, exporta, junta, le, novo, valida } from '../site/js/progresso.js';
 import { IDS } from '../site/js/jogos/indice.js';
 
 test('quatro jogos diferentes por dia, e todos aparecem numa semana', () => {
@@ -55,4 +55,22 @@ test('experimentar não toca no progresso guardado', async () => {
   const { p, le } = await comArmazem({ ...novo(), t: 5, nome: 'Zé' });
   p.experimenta(); p.jogo('seq').ok = 9; p.guarda();
   assert.deepEqual([p.S.nome, le().t, le().nome, le().jogos], ['', 5, 'Zé', {}]);
+});
+
+const J = (x) => ({ l: 1, ok: 1, lim: 0, up: 0, dn: 0, t: 1, seg: 0, rec: 0, max: 1, ...x });
+test('conquistas: só jogos já feitos, pela ordem da lista, sem a sequência atual', () => {
+  const [a, b, c] = IDS, p = { ...novo(), jogos: { zz: J({ ok: 9 }), [c]: J({ l: 2, max: 2, seg: 3, rec: 4 }), [b]: J({ ok: 0 }), [a]: J({}) } };
+  assert.deepEqual(conquistas(p), [{ id: a, nivel: 1, rec: 0 }, { id: c, nivel: 2, rec: 4 }]);
+  assert.deepEqual(conquistas(novo()), []);
+});
+test('conquistas: o nível mostrado nunca desce', () => {
+  const [a] = IDS, p = { ...novo(), jogos: { [a]: J({ l: 3 }) } };
+  anota(p.jogos[a], false); p.jogos[a].l = 1;
+  assert.equal(conquistas(p)[0].nivel, 3); assert.equal(conquistas(valida(p))[0].nivel, 3);
+});
+test('nível mais alto: progresso antigo parte do nível atual e juntar fica com o maior', () => {
+  const [a] = IDS, { max, ...antigo } = J({ l: 2, t: 1 });
+  assert.equal(valida({ ...novo(), jogos: { [a]: antigo } }).jogos[a].max, 2);
+  const x = { ...novo(), t: 1, jogos: { [a]: J({ l: 3, max: 1, t: 1 }) } }, y = { ...novo(), t: 2, jogos: { [a]: J({ l: 1, t: 2 }) } };
+  for (const m of [junta(x, y), junta(y, x)]) { assert.equal(m.jogos[a].l, 1); assert.equal(m.jogos[a].max, 3); }
 });

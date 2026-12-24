@@ -1,7 +1,9 @@
+import { IDS } from './jogos/indice.js';
 /**
  * Progresso guardado no navegador.
  * jogos[id]: l nível, ok séries feitas, lim séries limpas, up/dn séries seguidas boas/más, t última alteração,
- *   seg séries limpas seguidas até agora, rec o máximo a que seg já chegou
+ *   seg séries limpas seguidas até agora, rec o máximo a que seg já chegou,
+ *   max o nível mais alto a que já se jogou (l pode descer)
  * dias[data]: desafios feitos (0 a 3); sem[segunda]: fechaduras abertas da arca (0 a 3)
  */
 const CHAVE = 'serra';
@@ -28,6 +30,7 @@ export const valida = (x) => {
         t: num(j.t, 0, GRANDE),
         seg: num(j.seg, 0, GRANDE),
         rec: num(j.rec, 0, GRANDE),
+        max: Math.max(num(j.max, 1, 3), num(j.l, 1, 3)),
       };
   for (const [k, a] of Object.entries(x.dias ?? {}))
     if (DATA.test(k) && Array.isArray(a)) s.dias[k] = [...new Set(a.map((i) => num(i, 0, 3)))];
@@ -45,7 +48,11 @@ export const junta = (a, b) => {
   for (const k in o.jogos) {
     const x = m.jogos[k],
       y = o.jogos[k];
-    m.jogos[k] = { ...(!x || x.t < y.t ? y : x), rec: Math.max(x?.rec || 0, y.rec || 0) };
+    m.jogos[k] = {
+      ...(!x || x.t < y.t ? y : x),
+      rec: Math.max(x?.rec || 0, y.rec || 0),
+      max: Math.max(x?.max || 1, x?.l || 1, y.max || 1, y.l || 1),
+    };
   }
   for (const k in o.dias) m.dias[k] = [...new Set([...(m.dias[k] || []), ...o.dias[k]])];
   for (const k in o.sem) m.sem[k] = Math.max(m.sem[k] || 0, o.sem[k]);
@@ -83,12 +90,19 @@ export const experimenta = () => {
   soExperimenta = true;
   S = novo();
 };
-/** Regista se a série foi limpa: a sequência recomeça, o recorde nunca desce. */
+/** Regista se a série foi limpa: a sequência recomeça, o recorde e o nível mais alto nunca descem. */
 export const anota = (j, limpo) => {
   j.seg = limpo ? (j.seg || 0) + 1 : 0;
   j.rec = Math.max(j.rec || 0, j.seg);
+  j.max = Math.max(j.max || 1, j.l);
 };
-export const jogo = (id) => (S.jogos[id] ??= { l: 1, ok: 0, lim: 0, up: 0, dn: 0, t: 0, seg: 0, rec: 0 });
+/** O que a criança vê na caderneta: só o melhor de cada jogo, nunca a sequência atual nem descidas. */
+export const conquistas = (p) =>
+  IDS.filter((id) => p.jogos[id]?.ok).map((id) => {
+    const j = p.jogos[id];
+    return { id, nivel: Math.max(j.max || 1, j.l), rec: j.rec };
+  });
+export const jogo = (id) => (S.jogos[id] ??= { l: 1, ok: 0, lim: 0, up: 0, dn: 0, t: 0, seg: 0, rec: 0, max: 1 });
 export const apaga = () => {
   const nome = S.nome;
   S = novo();

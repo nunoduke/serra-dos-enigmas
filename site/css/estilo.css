@@ -310,6 +310,7 @@ main.porta .nota {
   background: var(--far);
 }
 #cad h2,
+#cad h3,
 #cad p {
   color: light-dark(#10312f, #fbf1dc) !important;
 }
@@ -906,4 +907,33 @@ main.porta .nota {
 body.sem-conta .so-conta,
 body:not(.sem-conta) .so-local {
   display: none;
+}
+#recordes h3 {
+  margin: 24px 0 10px;
+}
+#rec {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 10px;
+}
+#rec li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  color: #2c2418;
+  line-height: 1.3;
+}
+#rec svg {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+#rec span {
+  display: block;
+  font-size: 16px;
 }
