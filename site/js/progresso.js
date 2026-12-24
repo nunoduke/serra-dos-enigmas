@@ -1,6 +1,7 @@
 /**
  * Progresso guardado no navegador.
- * jogos[id]: l nível, ok séries feitas, lim séries limpas, up/dn séries seguidas boas/más, t última alteração
+ * jogos[id]: l nível, ok séries feitas, lim séries limpas, up/dn séries seguidas boas/más, t última alteração,
+ *   seg séries limpas seguidas até agora, rec o máximo a que seg já chegou
  * dias[data]: desafios feitos (0 a 3); sem[segunda]: fechaduras abertas da arca (0 a 3)
  */
 const CHAVE = 'serra';
@@ -25,6 +26,8 @@ export const valida = (x) => {
         up: num(j.up, 0, 9),
         dn: num(j.dn, 0, 9),
         t: num(j.t, 0, GRANDE),
+        seg: num(j.seg, 0, GRANDE),
+        rec: num(j.rec, 0, GRANDE),
       };
   for (const [k, a] of Object.entries(x.dias ?? {}))
     if (DATA.test(k) && Array.isArray(a)) s.dias[k] = [...new Set(a.map((i) => num(i, 0, 3)))];
@@ -37,7 +40,13 @@ export const junta = (a, b) => {
   const n = a.t >= b.t ? a : b,
     o = n === a ? b : a,
     m = JSON.parse(JSON.stringify(n));
-  for (const k in o.jogos) if (!m.jogos[k] || m.jogos[k].t < o.jogos[k].t) m.jogos[k] = o.jogos[k];
+  // um aparelho novo ainda não tem nome: não apaga o que já existe
+  m.nome ||= o.nome;
+  for (const k in o.jogos) {
+    const x = m.jogos[k],
+      y = o.jogos[k];
+    m.jogos[k] = { ...(!x || x.t < y.t ? y : x), rec: Math.max(x?.rec || 0, y.rec || 0) };
+  }
   for (const k in o.dias) m.dias[k] = [...new Set([...(m.dias[k] || []), ...o.dias[k]])];
   for (const k in o.sem) m.sem[k] = Math.max(m.sem[k] || 0, o.sem[k]);
   return m;
@@ -49,15 +58,37 @@ try {
 } catch {
   /* sem armazenamento: joga-se na mesma */
 }
-export const guarda = () => {
-  S.t = Date.now();
+let soExperimenta = false;
+const grava = () => {
+  if (soExperimenta) return;
   try {
     localStorage.setItem(CHAVE, JSON.stringify(S));
   } catch {
     /* idem */
   }
 };
-export const jogo = (id) => (S.jogos[id] ??= { l: 1, ok: 0, lim: 0, up: 0, dn: 0, t: 0 });
+export const guarda = () => {
+  S.t = Date.now();
+  grava();
+};
+/** Troca o progresso pelo que veio da junção, sem o marcar como alterado agora. */
+export const substitui = (p) => {
+  const x = valida(p);
+  if (!x) return;
+  S = x;
+  grava();
+};
+/** Daqui em diante joga-se com um progresso vazio que não fica guardado. */
+export const experimenta = () => {
+  soExperimenta = true;
+  S = novo();
+};
+/** Regista se a série foi limpa: a sequência recomeça, o recorde nunca desce. */
+export const anota = (j, limpo) => {
+  j.seg = limpo ? (j.seg || 0) + 1 : 0;
+  j.rec = Math.max(j.rec || 0, j.seg);
+};
+export const jogo = (id) => (S.jogos[id] ??= { l: 1, ok: 0, lim: 0, up: 0, dn: 0, t: 0, seg: 0, rec: 0 });
 export const apaga = () => {
   const nome = S.nome;
   S = novo();

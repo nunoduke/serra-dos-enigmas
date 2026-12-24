@@ -60,7 +60,7 @@
 
 **Produz:** `export const VERSAO = '13.5.1'` e `export const CONFIG = { apiKey, authDomain, projectId, appId }`.
 
-- [ ] **1. Escrever o guia**, com um passo por linha e o nome dos botões confirmado na documentação atual:
+- [x] **1. Escrever o guia**, com um passo por linha e o nome dos botões confirmado na documentação atual:
   1. Criar o projeto `serra-do-pintas`, sem Analytics, no plano Spark.
   2. Authentication: ligar só «Google». Em domínios autorizados, deixar o do site e `localhost`.
   3. Registar uma aplicação Web e copiar a configuração.
@@ -68,12 +68,12 @@
   5. Criar o Firestore em modo de produção, região `europe-southwest1` (**não se muda depois**).
   6. Family Link: Controlos → Definições da conta → Controlos para apps de terceiros.
   7. (Tarefa 10) Colar as regras, criar os documentos `autorizados/{email em minúsculas}` com `familia` e `papel`, e desligar a criação de utilizadores.
-- [ ] **2. O dono faz os passos 1 a 6** e dá a configuração web. Não pedir nem receber palavras-passe.
-- [ ] **3. Criar a página de teste.** Carrega o SDK ao abrir e só depois ativa o botão «Entrar com a Google», porque a janela tem de abrir logo no toque. Usa `signInWithPopup`. Mostra só: «Entrou» ou o código do erro, e se está no Chrome ou na aplicação instalada (`matchMedia('(display-mode: standalone)')`). Não mostra nem guarda dados da conta. Tem `<meta name="robots" content="noindex">`.
-- [ ] **4. Testar em `localhost`** no Chrome com a conta do dono. Esperado: «Entrou»; ao recarregar, continua com sessão.
-- [ ] **5. Pedir autorização para publicar a página** e testar com a conta da criança, no telemóvel dela, no Chrome e na aplicação instalada.
-- [ ] **6. Decidir e escrever o resultado no desenho:** plano A (entra a conta dela) ou plano B (o pai entra no aparelho dela). O código das tarefas seguintes serve os dois.
-- [ ] **7. Apagar `site/teste-login.html`** e preparar.
+- [x] **2. O dono faz os passos 1 a 6** e dá a configuração web. Não pedir nem receber palavras-passe.
+- [x] **3. Criar a página de teste.** Carrega o SDK ao abrir e só depois ativa o botão «Entrar com a Google», porque a janela tem de abrir logo no toque. Usa `signInWithPopup`. Mostra só: «Entrou» ou o código do erro, e se está no Chrome ou na aplicação instalada (`matchMedia('(display-mode: standalone)')`). Não mostra nem guarda dados da conta. Tem `<meta name="robots" content="noindex">`.
+- [x] **4. Testar em `localhost`** no Chrome com a conta do dono. Esperado: «Entrou»; ao recarregar, continua com sessão.
+- [x] **5. Pedir autorização para publicar a página** e testar com a conta da criança, no telemóvel dela, no Chrome e na aplicação instalada.
+- [x] **6. Decidir e escrever o resultado no desenho:** plano A (entra a conta dela) ou plano B (o pai entra no aparelho dela). O código das tarefas seguintes serve os dois.
+- [x] **7. Apagar `site/teste-login.html`** e preparar.
 
 ---
 
@@ -89,7 +89,7 @@
 - `substitui(p)`: troca `S` por `valida(p)` e grava **sem mexer em `t`**.
 - `experimenta()`: `S = novo()` só em memória; a partir daí `guarda()` não escreve no localStorage.
 
-- [ ] **1. Escrever os testes que falham:**
+- [x] **1. Escrever os testes que falham:**
 
 ```js
 test('códigos antigos continuam a servir', () => {
@@ -109,10 +109,10 @@ test('juntar fica com o maior recorde e não perde o nome', () => {
 });
 ```
 
-- [ ] **2. Correr** `npm test`. Esperado: falham os três.
-- [ ] **3. Implementar.** Em `fecha`, chamar `anota(j, limpo)` em todos os modos, incluindo a arca. `up` e `dn` não mudam.
-- [ ] **4. Correr** `npm test`. Esperado: tudo passa, incluindo os testes antigos de `progresso`.
-- [ ] **5. Preparar.**
+- [x] **2. Correr** `npm test`. Esperado: falham os três.
+- [x] **3. Implementar.** Em `fecha`, chamar `anota(j, limpo)` em todos os modos, incluindo a arca. `up` e `dn` não mudam.
+- [x] **4. Correr** `npm test`. Esperado: tudo passa, incluindo os testes antigos de `progresso`.
+- [x] **5. Preparar.**
 
 ### Tarefa 3: tempo ativo e registo de uma série
 

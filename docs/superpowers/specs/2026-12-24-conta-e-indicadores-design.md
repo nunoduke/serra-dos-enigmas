@@ -196,6 +196,7 @@ O painel do pai precisa de internet. Sem ela, diz isso mesmo.
 Cada uma termina publicada e testada.
 
 0. **Teste do login.** Página à parte, descartável, sem guardar dados: a conta da criança entra, no telemóvel dela, no Chrome e na aplicação instalada? Decide entre plano A e plano B.
+   **Resultado (2026-12-24): plano A.** A conta da criança entra no Chrome e na aplicação instalada, a janela da Google volta sozinha à aplicação e a sessão mantém-se. A aplicação instalada partilha a sessão com o Chrome.
 1. **Conta e progresso.** Entrada, regras de acesso, sincronização e offline.
 2. **Registo das séries.** Tempo ativo, erros, dicas e desistências, com fila offline.
 3. **Painel do pai.**

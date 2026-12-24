@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { doDia, daSemana, mais, seg } from '../site/js/calendario.js';
-import { exporta, junta, le, novo, valida } from '../site/js/progresso.js';
+import { anota, exporta, junta, le, novo, valida } from '../site/js/progresso.js';
 import { IDS } from '../site/js/jogos/indice.js';
 
 test('quatro jogos diferentes por dia, e todos aparecem numa semana', () => {
@@ -22,4 +22,37 @@ test('juntar não perde desafios e apagar ganha ao antigo', () => {
 test('dados colados são limpos', () => {
   const s = valida({ v: 1, sem: { '2026-12-21': '<img>', x: 1 }, jogos: { seq: { l: 99, ok: '<b>' }, 'a"b': {} }, dias: { '2026-12-24': [9] } });
   assert.deepEqual([s.sem, s.jogos.seq.l, s.jogos.seq.ok, Object.keys(s.jogos), s.dias['2026-12-24']], [{ '2026-12-21': 0 }, 3, 0, ['seq'], [3]]);
+});
+test('códigos antigos continuam a servir', () => {
+  const s = valida({ v: 1, jogos: { seq: { l: 2, ok: 3 } } });
+  assert.deepEqual([s.jogos.seq.l, s.jogos.seq.seg, s.jogos.seq.rec], [2, 0, 0]);
+});
+test('o recorde só sobe', () => {
+  const j = { seg: 0, rec: 0 };
+  for (const limpo of [true, true, false, true]) anota(j, limpo);
+  assert.deepEqual([j.seg, j.rec], [1, 2]);
+});
+test('juntar fica com o maior recorde e não perde o nome', () => {
+  const velho = { ...novo(), t: 1, nome: 'Zé', jogos: { seq: { l: 1, ok: 1, lim: 1, up: 0, dn: 0, t: 1, seg: 0, rec: 7 } } };
+  const recente = { ...novo(), t: 9, jogos: { seq: { l: 2, ok: 1, lim: 0, up: 0, dn: 0, t: 9, seg: 1, rec: 2 } } };
+  for (const m of [junta(velho, recente), junta(recente, velho)]) assert.deepEqual([m.nome, m.jogos.seq.l, m.jogos.seq.rec], ['Zé', 2, 7]);
+  assert.equal(velho.jogos.seq.rec, 7); assert.equal(recente.jogos.seq.rec, 2);
+});
+
+/** Carrega uma cópia nova do módulo com um localStorage falso. */
+let copia = 0;
+const comArmazem = async (guardado) => {
+  const m = new Map(guardado ? [['serra', JSON.stringify(guardado)]] : []);
+  globalThis.localStorage = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) };
+  return { p: await import(`../site/js/progresso.js?c=${copia++}`), le: () => JSON.parse(m.get('serra') ?? 'null') };
+};
+test('substituir grava sem mexer na hora', async () => {
+  const { p, le } = await comArmazem({ ...novo(), t: 5 });
+  p.substitui({ ...novo(), t: 7, nome: 'Zé' });
+  assert.deepEqual([p.S.t, p.S.nome, le().t, le().nome], [7, 'Zé', 7, 'Zé']);
+});
+test('experimentar não toca no progresso guardado', async () => {
+  const { p, le } = await comArmazem({ ...novo(), t: 5, nome: 'Zé' });
+  p.experimenta(); p.jogo('seq').ok = 9; p.guarda();
+  assert.deepEqual([p.S.nome, le().t, le().nome, le().jogos], ['', 5, 'Zé', {}]);
 });

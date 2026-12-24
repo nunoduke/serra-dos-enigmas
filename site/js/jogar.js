@@ -3,7 +3,7 @@ import { pick, rng } from './acaso.js';
 import { lince } from './desenhos.js';
 import { G } from './jogos/indice.js';
 import { daSemana } from './calendario.js';
-import { S, guarda, jogo } from './progresso.js';
+import { S, anota, guarda, jogo } from './progresso.js';
 import { home, ver } from './casa.js';
 
 export let X = null;
@@ -91,6 +91,7 @@ const fecha = () => {
   j.ok++;
   j.t = Date.now();
   if (limpo) j.lim++;
+  anota(j, limpo);
   if (X.m != 'sem') {
     j.up = limpo ? j.up + 1 : 0;
     j.dn = X.er > 3 ? j.dn + 1 : 0;
