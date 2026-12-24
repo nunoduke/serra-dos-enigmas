@@ -16,7 +16,7 @@ const XY = [
   ARCA = [64, 41];
 const faltam = (n) => (n == 1 ? 'Falta 1 desafio' : `Faltam ${n} desafios`);
 export const ver = (v) => {
-  for (const i of ['entrada', 'escolha', 'painel', 'home', 'game', 'pais']) $(i).hidden = i != v;
+  for (const i of ['entrada', 'escolha', 'painel', 'home', 'game', 'licao', 'pais']) $(i).hidden = i != v;
   scrollTo(0, 0);
 };
 export const home = () => {
