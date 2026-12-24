@@ -115,14 +115,30 @@ test('juntar um código nunca apaga nada, venha de que limpeza vier', async () =
 const outraJanela = () => import(`../site/js/progresso.js?c=${copia++}`);
 test('duas janelas: nenhuma grava por cima da outra', async () => {
   const { p: a, le } = await comArmazem({ ...novo(), t: 5, nome: 'Zé' }), b = await outraJanela();
-  a.jogo('mir').ok = 1; a.S.jogos.mir.t = 10; a.S.dias['2026-12-24'] = [0]; a.S.nome = 'Ana'; a.guarda();
+  a.jogo('mir').ok = 1; a.S.jogos.mir.t = 10; a.S.dias['2026-12-24'] = [0]; a.guarda(); a.mudaNome('Ana');
   b.jogo('cof').ok = 1; b.S.jogos.cof.t = 11; b.S.dias['2026-12-24'] = [1]; b.guarda();
   assert.deepEqual([Object.keys(le().jogos).sort(), le().dias['2026-12-24'].sort(), le().nome], [['cof', 'mir'], [0, 1], 'Ana']);
   assert.deepEqual(b.S, le());
-  a.S.nome = ''; a.guarda(); assert.equal(le().nome, '');
+  a.mudaNome(''); assert.equal(le().nome, ''); b.guarda(); assert.equal(le().nome, '');
 });
 test('duas janelas: apagar numa não é desfeito pela outra', async () => {
   const { p: a, le } = await comArmazem({ ...cheia, t: 5 }), b = await outraJanela();
   a.apaga(); assert.deepEqual([le().jogos, le().dias], [{}, {}]);
   b.guarda(); assert.deepEqual([le().jogos, le().dias, le().sem, le().nome], [{}, {}, {}, 'Zé']);
+});
+test('nome: ganha a última mudança, e apagá-lo também conta', () => {
+  const velho = { ...novo(), t: 90, nome: 'Zé' }, apagado = { ...novo(), t: 50, nt: 50 }, outro = { ...novo(), t: 10, nt: 60, nome: 'Ana' };
+  nosDois(velho, apagado, (m) => assert.deepEqual([m.nome, m.nt], ['', 50]));
+  nosDois(apagado, outro, (m) => assert.deepEqual([m.nome, m.nt], ['Ana', 60]));
+});
+test('nome: uma limpeza leva o anterior e deixa o que se escreveu depois', () => {
+  const limpo = { ...novo(), t: R, r: R };
+  for (const [nt, nome] of [[R - 5, ''], [R + 5, 'Zé']]) nosDois(limpo, { ...novo(), t: R + 9, nt, nome: 'Zé', dias: { '2026-12-22': [0] } }, (m) => assert.deepEqual([m.nome, m.dias], [nome, {}]));
+});
+test('relógio adiantado: um jogo gravado no futuro não ganha para sempre', () => {
+  const agora = Date.now(), futuro = { ...novo(), t: agora, jogos: { mir: J({ l: 1, ok: 1, t: agora + 30 * 864e5 }) } };
+  const certo = { ...novo(), t: agora, jogos: { mir: J({ l: 2, ok: 4, t: agora }) } };
+  nosDois(valida(futuro), valida(certo), (m) => assert.deepEqual([m.jogos.mir.l, m.jogos.mir.ok], [2, 4]));
+  // poucas horas de diferença são normais entre aparelhos
+  assert.equal(valida({ ...novo(), jogos: { mir: J({ t: agora + 36e5 }) } }).jogos.mir.t, agora + 36e5);
 });

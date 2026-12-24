@@ -28,7 +28,7 @@ const monta = ({ local = novo(), remoto = null, apagadoEm = 0, series = [], erro
     },
   };
   w.sinc = sincroniza({ nuvem: w.nuvem, fila: f, familia: 'f1', modulo: 'jogos', le: () => w.local,
-    grava: (p) => { w.passos.push('grava'); w.local = p; }, copia: (p) => { w.passos.push(['copia', p.dias]); } });
+    grava: (p) => { w.passos.push('grava'); w.local = p; }, copia: (p) => { w.passos.push(['copia', p?.dias ?? null]); } });
   w.ids = () => f.lista().map((i) => i.id);
   return w;
 };
@@ -93,4 +93,19 @@ test('conta que recusa o progresso não passa por guardada', async () => {
     await w.sinc.corre(); assert.deepEqual(w.sinc.estado(), { porEnviar: 0, problema: 'outro' });
     w.erroTroca = null; await w.sinc.corre(); assert.equal(w.sinc.estado().problema, null);
   }
+});
+test('o que muda enquanto as séries seguem também fica guardado', async () => {
+  const w = monta({ local: P({ t: 5 }), series: [['a', s()]] }), envia = w.nuvem.enviaRegisto;
+  w.nuvem.enviaRegisto = async (...x) => { await envia(...x); w.local = P({ t: 9, dias: { [D]: [2] } }); };
+  await w.sinc.corre(); assert.deepEqual(w.remoto.dias, { [D]: [2] }); assert.deepEqual(w.sinc.estado(), { porEnviar: 0, problema: null });
+});
+test('limpeza total: não fica cópia do que se apagou', async () => {
+  const w = monta({ local: P({ t: 400, dias: { [D]: [0] } }), remoto: P({ t: 500, r: 500 }), apagadoEm: 500 });
+  await w.sinc.corre(); assert.deepEqual(w.passos, [['copia', null], 'grava']);
+});
+test('limpeza total com o relógio do pai adiantado: as séries feitas depois seguem na mesma', async () => {
+  const agora = Date.now(), tarde = agora + 36e5;
+  const w = monta({ remoto: P({ t: tarde, r: tarde }), apagadoEm: tarde, series: [['antiga', s(agora - 5000)]] });
+  await w.sinc.corre(); assert.deepEqual([w.ids(), Object.keys(w.registos)], [[], []]);
+  w.fila.poe('nova', s(Date.now())); await w.sinc.corre(); assert.deepEqual(Object.keys(w.registos), ['nova']);
 });

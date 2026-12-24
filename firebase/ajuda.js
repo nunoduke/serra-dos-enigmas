@@ -12,7 +12,8 @@ const modulos = {
     export const signOut = async () => { G.user = null; };
     export const getAdditionalUserInfo = () => ({ isNewUser: G.novo });`,
   'firestore-lite': `import * as L from 'firebase/firestore/lite'; export * from 'firebase/firestore/lite';
-    export const getFirestore = (a) => globalThis.__t.db(L, a);`,
+    export const getFirestore = (a) => globalThis.__t.db(L, a);
+    export const getDocs = async (q) => { const r = await L.getDocs(q); await globalThis.__t.aoLer?.(r); return r; };`,
 };
 registerHooks({
   resolve(s, c, next) {

@@ -46,10 +46,12 @@ const ligaConta = (familia) =>
       substitui(p);
       mudou = true;
     },
+    // `null` deita fora a cópia
     copia: (p) => {
       try {
         // só a primeira vez: é a salvaguarda do que havia antes de existir conta
-        if (!localStorage.getItem('serra-copia')) localStorage.setItem('serra-copia', JSON.stringify(p));
+        if (!p) localStorage.removeItem('serra-copia');
+        else if (!localStorage.getItem('serra-copia')) localStorage.setItem('serra-copia', JSON.stringify(p));
       } catch {
         /* sem espaço: segue sem cópia */
       }
@@ -78,14 +80,17 @@ const abre = (conta) => {
   else if (e == 'escolha') mostraEscolha((uso) => aceita({ ...conta, uso }));
   else if (e == 'painel') {
     experimenta();
+    // tudo o que sai do painel recomeça numa página nova: esta está em modo de experimentar
     mostraPainel({
       familia: conta.familia,
       semSessao: () =>
         mostraEntrada(
-          (c) => entrou({ ...c, uso: c.papel == 'pai' ? 'painel' : null }),
+          (c) => {
+            esqueceLimpeza();
+            recomeca({ ...c, uso: c.papel == 'pai' ? 'painel' : null });
+          },
           () => recomeca(SEM_CONTA),
         ),
-      // página nova: esta já está em modo de experimentar
       mudaUso: () => recomeca({ ...conta, uso: null }),
     });
   } else {

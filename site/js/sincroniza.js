@@ -11,7 +11,8 @@ const texto = (p) =>
  */
 export const sincroniza = ({ nuvem, fila, familia, modulo, le, grava, copia }) => {
   let aCorrer = null,
-    problema = null;
+    problema = null,
+    guardado = null; // o que a conta tem, em texto
   const progresso = async () => {
     const x = await nuvem.trocaProgresso(familia, modulo, ({ progresso: p }) => {
       const remoto = p === null ? novo() : valida(p);
@@ -22,12 +23,14 @@ export const sincroniza = ({ nuvem, fila, familia, modulo, le, grava, copia }) =
     // relê o aparelho: ela pode ter acabado uma série entretanto
     const local = le(),
       junto = junta(local, valida(x.progresso));
+    // com `r` igual, este aparelho já tratou desta limpeza: o que está na fila é posterior, mesmo que o relógio do pai esteja adiantado
+    if (x.apagadoEm && local.r != x.apagadoEm) fila.limpaAntes(Math.min(x.apagadoEm, Date.now()));
     if (texto(junto) != texto(local)) {
-      copia(local);
+      // do que se apagou de propósito não fica cópia
+      copia((local.r || 0) < x.apagadoEm ? null : local);
       grava(junto);
     }
-    if (x.apagadoEm) fila.limpaAntes(x.apagadoEm);
-    return texto(junto) == texto(x.progresso);
+    guardado = texto(x.progresso);
   };
   const registos = async () => {
     const tentados = new Set();
@@ -44,9 +47,12 @@ export const sincroniza = ({ nuvem, fila, familia, modulo, le, grava, copia }) =
   };
   const passagem = async () => {
     try {
-      const iguais = await progresso();
-      await registos();
-      if (!iguais) await progresso();
+      // ela pode jogar, ou o pai mudar algo, enquanto isto corre: repete até a conta ter o que está no aparelho
+      for (let i = 0; i < 5; i++) {
+        await progresso();
+        await registos();
+        if (texto(le()) == guardado) break;
+      }
       problema = null;
     } catch (e) {
       problema = e.code == 'sem-rede' || e.code == 'sem-sessao' ? e.code : 'outro';

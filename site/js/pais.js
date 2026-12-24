@@ -1,7 +1,7 @@
 import { $, J } from './util.js';
 import { ri } from './acaso.js';
 import { G, IDS } from './jogos/indice.js';
-import { S, apaga, exporta, guarda, importa, jogo } from './progresso.js';
+import { S, apaga, exporta, guarda, importa, jogo, mudaNome } from './progresso.js';
 import { home, ver } from './casa.js';
 import { ecra, leConta, textoEstado } from './conta.js';
 import { mensagem } from './entrada.js';
@@ -107,8 +107,7 @@ $('rel').onchange = (e) => {
   estado();
 };
 $('nome').onchange = (e) => {
-  S.nome = e.target.value.trim();
-  guarda();
+  mudaNome(e.target.value.trim());
   estado();
 };
 $('apaga').onclick = (e) => {

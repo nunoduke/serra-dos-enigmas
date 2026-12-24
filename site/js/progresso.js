@@ -5,14 +5,20 @@ import { IDS } from './jogos/indice.js';
  * jogos[id]: l nível, ok séries feitas, lim séries limpas, up/dn séries seguidas boas/más, t última alteração,
  *   seg séries limpas seguidas até agora, rec o máximo a que seg já chegou,
  *   max o nível mais alto a que já se jogou (l pode descer)
+ * nt: hora em que o nome mudou, para se poder também apagar
  * dias[data]: desafios feitos (0 a 3); sem[segunda]: fechaduras abertas da arca (0 a 3)
  */
 const CHAVE = 'serra';
-export const novo = () => ({ v: 1, t: 0, r: 0, nome: '', jogos: {}, dias: {}, sem: {} });
+export const novo = () => ({ v: 1, t: 0, r: 0, nome: '', nt: 0, jogos: {}, dias: {}, sem: {} });
 
 const num = (x, min, max) => Math.min(max, Math.max(min, Math.floor(Number(x)) || min));
 const DATA = /^\d{4}-\d\d-\d\d$/,
   GRANDE = Number.MAX_SAFE_INTEGER;
+/** Uma hora mais de um dia no futuro vem de um relógio errado: não pode ganhar às certas. */
+const hora = (x) => {
+  const t = num(x, 0, GRANDE);
+  return t > Date.now() + 864e5 ? 0 : t;
+};
 /** Reconstrói o progresso só com o que reconhece: serve para dados colados ou estragados. */
 export const valida = (x) => {
   if (x?.v !== 1) return null;
@@ -20,6 +26,7 @@ export const valida = (x) => {
   s.t = num(x.t, 0, GRANDE);
   s.r = num(x.r, 0, GRANDE);
   s.nome = String(x.nome ?? '').slice(0, 20);
+  s.nt = hora(x.nt);
   for (const [k, j] of Object.entries(x.jogos ?? {}))
     if (/^[a-z]{2,12}$/.test(k) && j)
       s.jogos[k] = {
@@ -28,7 +35,7 @@ export const valida = (x) => {
         lim: num(j.lim, 0, GRANDE),
         up: num(j.up, 0, 9),
         dn: num(j.dn, 0, 9),
-        t: num(j.t, 0, GRANDE),
+        t: hora(j.t),
         seg: num(j.seg, 0, GRANDE),
         rec: num(j.rec, 0, GRANDE),
         max: Math.max(num(j.max, 1, 3), num(j.l, 1, 3)),
@@ -52,7 +59,7 @@ const depoisDe = (p, r) => {
   return {
     ...p,
     r,
-    nome: tudo ? p.nome : '',
+    ...(tudo || p.nt > r ? {} : { nome: '', nt: 0 }),
     jogos: so(p.jogos, ([, j]) => j.t > r),
     dias: so(p.dias, ([k]) => tudo || k > d),
     sem: so(p.sem, ([k]) => tudo || k > w),
@@ -66,8 +73,10 @@ export const junta = (a, b) => {
   const n = a.t >= b.t ? a : b,
     o = n === a ? b : a,
     m = JSON.parse(JSON.stringify(n));
-  // um aparelho novo ainda não tem nome: não apaga o que já existe
-  m.nome ||= o.nome;
+  // ganha a última mudança de nome; sem hora (progresso antigo ou aparelho novo), fica o que houver
+  if ((n.nt || 0) < (o.nt || 0)) m.nome = o.nome;
+  else if ((n.nt || 0) == (o.nt || 0)) m.nome ||= o.nome;
+  m.nt = Math.max(n.nt || 0, o.nt || 0);
   for (const k in o.jogos) {
     const x = m.jogos[k],
       y = o.jogos[k];
@@ -97,19 +106,22 @@ const escreve = (p) => {
   }
 };
 export let S = guardado() ?? novo();
-let soExperimenta = false,
-  nomeLido = S.nome;
-/** Junta primeiro o que outra janela possa ter gravado entretanto. O nome só muda se foi mudado aqui. */
+let soExperimenta = false;
+/** Junta primeiro o que outra janela possa ter gravado entretanto. */
 const grava = () => {
   if (soExperimenta) return;
   const g = guardado();
-  if (g) S = { ...junta(S, g), nome: S.nome != nomeLido ? S.nome : g.nome };
-  nomeLido = S.nome;
+  if (g) S = junta(S, g);
   escreve(S);
 };
 export const guarda = () => {
   S.t = Date.now();
   grava();
+};
+export const mudaNome = (nome) => {
+  S.nome = nome;
+  S.nt = Date.now();
+  guarda();
 };
 /** Troca o progresso pelo que veio da junção, sem o marcar como alterado agora. */
 export const substitui = (p) => {
@@ -137,9 +149,8 @@ export const conquistas = (p) =>
   });
 export const jogo = (id) => (S.jogos[id] ??= { l: 1, ok: 0, lim: 0, up: 0, dn: 0, t: 0, seg: 0, rec: 0, max: 1 });
 export const apaga = () => {
-  const nome = S.nome;
-  S = novo();
-  S.nome = nome;
+  const { nome, nt } = S;
+  S = { ...novo(), nome, nt };
   S.r = Date.now();
   guarda();
 };

@@ -177,6 +177,9 @@ O painel do pai precisa de internet. Sem ela, diz isso mesmo.
 - `up` não serve para isto: volta a zero quando se sobe de nível.
 - O que se jogou depois de uma limpeza, num aparelho que ainda não soube dela, fica. No próprio dia e semana da limpeza, só se tudo nesse aparelho for posterior.
 - Uma limpeza feita sem conta não passa para a conta em que se entra depois, e um código colado nunca apaga nada.
+- O nome tem hora própria (`nt`): ganha a última mudança, também quando é apagado.
+- Um jogo com hora mais de um dia no futuro vem de um relógio errado e perde para os outros.
+- «Apagar tudo da conta» deita fora também a cópia de segurança (`serra-copia`) de cada aparelho.
 - Ao gravar, junta-se primeiro o que outra janela tenha gravado.
 - Limite conhecido: se dois aparelhos jogarem offline o mesmo jogo, `junta` fica com o mais recente e `ok`/`lim` podem perder contagens. O painel usa as séries, que não têm esse problema.
 - «Apagar todo o progresso» na Área dos pais continua a repor níveis e desafios e mantém o histórico de séries. Só «Apagar tudo da conta», no painel, apaga também as séries. Fica gravada na conta a hora dessa limpeza, e cada aparelho deita fora as séries por enviar e o progresso anteriores a ela, para nada voltar a aparecer.

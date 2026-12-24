@@ -154,10 +154,14 @@ export const apagaTudo = (familia, vazios, agora) =>
     await comSessao();
     for (const [modulo, progresso] of Object.entries(vazios))
       await F.setDoc(F.doc(estados(familia), modulo), { progresso, apagadoEm: agora });
-    const { docs } = await F.getDocs(registos(familia));
-    for (let i = 0; i < docs.length; i += 400) {
-      const lote = F.writeBatch(db);
-      for (const d of docs.slice(i, i + 400)) lote.delete(d.ref);
-      await lote.commit();
+    // um aparelho pode estar a enviar séries antigas neste momento: volta a ver se chegou alguma
+    for (let volta = 0; volta < 3; volta++) {
+      const docs = (await F.getDocs(registos(familia))).docs.filter((d) => !volta || d.data().inicio < agora);
+      if (!docs.length) return;
+      for (let i = 0; i < docs.length; i += 400) {
+        const lote = F.writeBatch(db);
+        for (const d of docs.slice(i, i + 400)) lote.delete(d.ref);
+        await lote.commit();
+      }
     }
   });

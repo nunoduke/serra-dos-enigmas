@@ -61,3 +61,15 @@ test('apagar tudo, em vários lotes, e nada volta de um aparelho antigo', async 
   assert.deepEqual([local.nome, local.dias], ['', {}]);
   assert.deepEqual((await nuvem.leTudo('f1')).registos.map((r) => r.id), ['novo']);
 });
+test('apagar tudo leva também a série antiga que chega a meio, e deixa a nova', async () => {
+  await poe([R(0, '2026-12-24')]);
+  G.aoLer = async () => {
+    G.aoLer = null;
+    await amb.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), 'familias/f1/registos/atrasada'), R(1, '2026-12-24'));
+      await setDoc(doc(c.firestore(), 'familias/f1/registos/nova'), { ...R(2, '2026-12-24'), inicio: 6000, fim: 6001 });
+    });
+  };
+  await nuvem.apagaTudo('f1', { jogos: { ...novo(), t: 5000, r: 5000 } }, 5000);
+  assert.deepEqual((await nuvem.leRegistos('f1')).map((r) => r.inicio), [6000]);
+});
