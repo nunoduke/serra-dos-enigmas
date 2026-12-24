@@ -9,7 +9,7 @@ service cloud.firestore {
     }
     function pai(f) { return daFamilia(f) && aut().papel == 'pai'; }
     // Um módulo novo entra aqui e em dadosValidos.
-    function modulo(m) { return m in ['jogos']; }
+    function modulo(m) { return m in ['jogos','ingles']; }
     function dadosJogos(d) {
       return d.keys().hasOnly(['jogo','nivel','modo','erros','dicas'])
         && d.keys().hasAll(['jogo','nivel','modo','erros','dicas'])
@@ -18,7 +18,16 @@ service cloud.firestore {
         && d.erros is int && d.erros >= 0 && d.erros <= 9999
         && d.dicas is int && d.dicas >= 0 && d.dicas <= 9999;
     }
-    function dadosValidos(r) { return r.modulo == 'jogos' && dadosJogos(r.dados); }
+    function dadosIngles(d) {
+      return d.keys().hasOnly(['licao','erros','dicas'])
+        && d.keys().hasAll(['licao','erros','dicas'])
+        && d.licao.matches('^[a-z]{2,12}-[0-9]{1,2}$')
+        && d.erros is int && d.erros >= 0 && d.erros <= 9999
+        && d.dicas is int && d.dicas >= 0 && d.dicas <= 9999;
+    }
+    function dadosValidos(r) {
+      return (r.modulo == 'jogos' && dadosJogos(r.dados)) || (r.modulo == 'ingles' && dadosIngles(r.dados));
+    }
     function registoValido(r) {
       return r.keys().hasOnly(['v','modulo','dia','inicio','fim','ativo','completa','dados'])
         && r.keys().hasAll(['v','modulo','dia','inicio','fim','ativo','completa','dados'])

@@ -114,3 +114,30 @@ test('registos: conteúdo inválido', async (t) => {
 test('o resto da base de dados está fechado', async () => {
   for (const c of ['familias/f1', 'outra/coisa']) { await assertFails(getDoc(doc(como(PAI), c))); await assertFails(setDoc(doc(como(PAI), c), { a: 1 })); }
 });
+
+const I = (troca = {}, dados = {}) => ({ ...R(), modulo: 'ingles', dados: { licao: 'animais-1', erros: 0, dicas: 0, ...dados }, ...troca });
+test('inglês: progresso e registos da família', async () => {
+  for (const [e, id] of [[CRIANCA, 'a'], [PAI, 'b']]) {
+    const db = como(e);
+    await assertSucceeds(getDoc(estado(db, 'f1', 'ingles')));
+    await assertSucceeds(setDoc(estado(db, 'f1', 'ingles'), { progresso: { v: 1 }, apagadoEm: 0 }));
+    await assertSucceeds(setDoc(registo(db, id), I()));
+    await assertSucceeds(setDoc(registo(db, id + '2'), I({}, { licao: 'rever-1', erros: 9999 })));
+    await assertFails(setDoc(registo(db, id), I({}, { erros: 1 })));
+  }
+  await assertFails(setDoc(estado(como(CRIANCA), 'f1', 'ingles'), { progresso: { v: 1 }, apagadoEm: 9 }));
+  await assertSucceeds(setDoc(estado(como(PAI), 'f1', 'ingles'), { progresso: { v: 1 }, apagadoEm: 9 }));
+});
+test('inglês: estranhos ficam de fora', async () => {
+  for (const db of [amb.unauthenticatedContext().firestore(), como('outro@exemplo.pt'), como(PAI2)]) {
+    await assertFails(getDoc(estado(db, 'f1', 'ingles'))); await assertFails(setDoc(estado(db, 'f1', 'ingles'), { progresso: {}, apagadoEm: 0 })); await assertFails(setDoc(registo(db), I()));
+  }
+});
+test('inglês: conteúdo inválido', async (t) => {
+  const maus = {
+    'lição com espaço': I({}, { licao: 'Animais 1' }), 'lição sem número': I({}, { licao: 'animais' }), 'erros negativos': I({}, { erros: -1 }), 'dicas a mais': I({}, { dicas: 10000 }),
+    'campo a mais': I({}, { mais: 1 }), 'dados de jogo': I({ dados: R().dados }), 'jogo com dados de inglês': R({ dados: I().dados }),
+  };
+  for (const k of Object.keys(I().dados)) maus[`falta dados.${k}`] = I({ dados: sem(I().dados, k) });
+  for (const [nome, x] of Object.entries(maus)) await t.test(nome, () => assertFails(setDoc(registo(como(CRIANCA)), x)));
+});
