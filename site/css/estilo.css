@@ -230,6 +230,13 @@ main.porta .nota {
   background: #ffe08a;
   border-radius: 22px;
 }
+#arca.fechada svg {
+  opacity: 0.55;
+  filter: grayscale(0.7);
+}
+#arca b {
+  display: block;
+}
 #pintas {
   position: absolute;
   z-index: 3;

@@ -10,6 +10,7 @@ Jogos de lógica para crianças a partir dos 7 anos. Site estático em `site/`, 
 ## Regras
 - Todos os textos em português de Portugal, tratando a criança por «tu», com frases curtas.
 - Nunca castigar: sem vidas, sem temporizador, sem perder progresso por falhar dias.
+- A arca da semana abre com 20 dos 28 desafios, em quaisquer dias dessa semana. Se já foi começada, fica aberta.
 - As dicas orientam o raciocínio antes de revelar qualquer parte da solução. A mensagem de vitória explica a regra.
 - Cada puzzle tem uma única resposta certa, verificada por teste.
 - Tudo o que é aleatório num puzzle usa o `r` recebido, nunca `Math.random()`: a mesma data dá o mesmo desafio.

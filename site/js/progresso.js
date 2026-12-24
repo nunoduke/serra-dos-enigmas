@@ -1,4 +1,4 @@
-import { iso, seg } from './calendario.js';
+import { iso, mais, seg } from './calendario.js';
 import { IDS } from './jogos/indice.js';
 /**
  * Progresso guardado no navegador.
@@ -141,6 +141,12 @@ export const anota = (j, limpo) => {
   j.seg = limpo ? (j.seg || 0) + 1 : 0;
   j.rec = Math.max(j.rec || 0, j.seg);
   j.max = Math.max(j.max || 1, j.l);
+};
+const PARA_ARCA = 20;
+/** A arca da semana que começa em `w`: abre com 20 dos 28 desafios, para se poder falhar dias. Se já foi começada, fica aberta. */
+export const arca = (p, w) => {
+  const feitos = [0, 1, 2, 3, 4, 5, 6].reduce((n, i) => n + (p.dias[mais(w, i)]?.length ?? 0), 0);
+  return { aberta: feitos >= PARA_ARCA || p.sem[w] > 0, feitos, faltam: Math.max(0, PARA_ARCA - feitos) };
 };
 /** O que a criança vê na caderneta: só o melhor de cada jogo, nunca a sequência atual nem descidas. */
 export const conquistas = (p) =>

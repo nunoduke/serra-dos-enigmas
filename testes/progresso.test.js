@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { doDia, daSemana, mais, seg } from '../site/js/calendario.js';
-import { anota, conquistas, exporta, junta, le, novo, valida } from '../site/js/progresso.js';
+import { anota, arca, conquistas, exporta, junta, le, novo, valida } from '../site/js/progresso.js';
 import { IDS } from '../site/js/jogos/indice.js';
 
 test('quatro jogos diferentes por dia, e todos aparecem numa semana', () => {
@@ -145,4 +145,17 @@ test('relógio adiantado: um jogo gravado no futuro não ganha para sempre', () 
 test('nome: a mudança nova ganha mesmo no mesmo instante ou com o relógio atrasado', async () => {
   const { p, le } = await comArmazem({ ...novo(), t: 5, nome: 'Zé', nt: Date.now() + 36e5 });
   for (const nome of ['Ana', '', 'Rui', '']) { p.mudaNome(nome); assert.equal(le().nome, nome); }
+});
+test('arca: abre com 20 desafios da própria semana, em quaisquer dias', () => {
+  const w = '2026-12-28', com = (dias, sem = {}) => arca({ ...novo(), dias, sem }, w), q = [0, 1, 2, 3];
+  assert.deepEqual(com({}), { aberta: false, feitos: 0, faltam: 20 });
+  // passa o ano; a semana antes e a seguinte não contam
+  const quase = { '2026-12-27': q, '2026-12-28': q, '2026-12-30': q, '2026-12-31': q, '2027-01-01': q, '2027-01-03': [0, 1, 2], '2027-01-04': q };
+  assert.deepEqual(com(quase), { aberta: false, feitos: 19, faltam: 1 });
+  assert.deepEqual(com({ ...quase, '2027-01-03': q }), { aberta: true, feitos: 20, faltam: 0 });
+  assert.deepEqual(com(Object.fromEntries(['28', '29', '30', '31'].map((d) => [`2026-12-${d}`, q]).concat([['2027-01-01', q], ['2027-01-02', q]]))), { aberta: true, feitos: 24, faltam: 0 });
+});
+test('arca: a que já estava começada continua aberta', () => {
+  assert.equal(arca({ ...novo(), sem: { '2026-12-28': 1 } }, '2026-12-28').aberta, true);
+  assert.equal(arca({ ...novo(), sem: { '2026-12-21': 3 } }, '2026-12-28').aberta, false);
 });

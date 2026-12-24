@@ -2,8 +2,8 @@ import { $, J } from './util.js';
 import { pick, rng } from './acaso.js';
 import { lince } from './desenhos.js';
 import { G } from './jogos/indice.js';
-import { daSemana } from './calendario.js';
-import { S, anota, guarda, jogo } from './progresso.js';
+import { daSemana, seg } from './calendario.js';
+import { S, anota, arca, guarda, jogo } from './progresso.js';
 import { home, ver } from './casa.js';
 
 export let X = null;
@@ -113,9 +113,12 @@ const fecha = () => {
     }
   }
   if (X.m == 'dia') {
-    const a = (S.dias[X.d] ??= []);
+    const a = (S.dias[X.d] ??= []),
+      w = seg(X.d),
+      fechada = !arca(S, w).aberta;
     if (!a.includes(X.i)) a.push(X.i);
     if (a.length == 4 && a.at(-1) == X.i) ex += ' E completaste os quatro desafios do dia!';
+    if (fechada && arca(S, w).aberta) ex += ' Já podes ir à arca da semana!';
   }
   if (X.m == 'sem') {
     const a = S.sem[X.w] || 0;
