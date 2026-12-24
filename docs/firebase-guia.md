@@ -75,6 +75,20 @@ Sempre que `firebase/firestore.rules` mudar, e **antes** de publicar o site.
 
 As contas e o progresso não são tocados. Para voltar atrás, a consola guarda o histórico das regras nesse mesmo ecrã.
 
+## Parte 4: juntar outro pai ou mãe
+
+Uma criança pode ter dois ou mais adultos, cada um com a sua conta Google. Não é preciso mudar regras nem publicar o site.
+
+1. **Firestore → Data → `autorizados` → Add document**. Em **Document ID** põe o email completo dessa pessoa, em minúsculas.
+2. Junta dois campos do tipo *string*: `familia`, com exatamente o mesmo código dos outros documentos, e `papel`, com o valor `pai`. Para a mãe também é `pai`: é só o nome técnico.
+3. Se a criação de contas estiver desligada, liga-a em **Authentication → Settings → User actions**.
+4. A pessoa abre o site no aparelho dela, entra com a sua conta e escolhe **«Ver indicadores»**. A opção «Este aparelho é da criança» não serve aqui: o que se jogasse ali contava como progresso da criança.
+5. Depois de ela entrar, volta a desligar a criação de contas, se a tinhas desligada.
+
+Todos têm os mesmos poderes: veem o histórico, podem descarregá-lo e podem apagar tudo da conta.
+
+Para tirar o acesso a alguém, apaga o documento dessa pessoa em `autorizados`. O progresso da criança não é tocado.
+
 ## Fontes
 
 - [Configurar um projeto Web](https://firebase.google.com/docs/web/setup)

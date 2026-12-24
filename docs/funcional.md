@@ -189,6 +189,8 @@ O login usa a conta Google da criança ou do pai. Só as contas autorizadas da m
 
 ## Perguntas frequentes
 
+**Uma criança pode ter dois pais na aplicação?** Sim, dois ou mais. Cada um entra com a sua conta Google, vê o mesmo painel e tem os mesmos poderes, incluindo apagar tudo da conta. O [guia do Firebase](firebase-guia.md#parte-4-juntar-outro-pai-ou-mãe) explica como se junta.
+
 **Não se ouve nada no inglês.** Vê o volume e se o aparelho está em silêncio. Depois toca em «Ouvir outra vez».
 
 **A versão nova não aparece.** Abre a aplicação com internet, espera uns segundos, fecha-a e abre-a outra vez.

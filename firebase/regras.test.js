@@ -141,3 +141,22 @@ test('inglês: conteúdo inválido', async (t) => {
   for (const k of Object.keys(I().dados)) maus[`falta dados.${k}`] = I({ dados: sem(I().dados, k) });
   for (const [nome, x] of Object.entries(maus)) await t.test(nome, () => assertFails(setDoc(registo(como(CRIANCA)), x)));
 });
+
+test('dois pais na mesma família: os dois veem tudo, limpam e apagam, e só nessa família', async () => {
+  const OUTRO = 'outropai@exemplo.pt';
+  await amb.withSecurityRulesDisabled((c) => setDoc(autorizado(c.firestore(), OUTRO), { familia: 'f1', papel: 'pai' }));
+  const pais = [PAI, OUTRO].map((e) => como(e));
+  for (const [i, db] of pais.entries()) {
+    await assertSucceeds(setDoc(registo(como(CRIANCA), `serie${i}`), R()));
+    for (const m of ['jogos', 'ingles']) {
+      await assertSucceeds(getDoc(estado(db, 'f1', m)));
+      await assertSucceeds(setDoc(estado(db, 'f1', m), { progresso: { v: 1 }, apagadoEm: 9 + i }));
+    }
+    await assertSucceeds(getDocs(collection(db, 'familias/f1/registos')));
+    await assertSucceeds(deleteDoc(registo(db, `serie${i}`)));
+    await assertFails(getDoc(estado(db, 'f2')));
+    await assertFails(getDocs(collection(db, 'familias/f2/registos')));
+  }
+  await assertFails(getDoc(autorizado(pais[0], OUTRO)));
+  await assertFails(getDoc(autorizado(pais[1], PAI)));
+});
