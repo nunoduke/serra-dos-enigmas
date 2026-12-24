@@ -2,7 +2,8 @@ import { $, J } from './util.js';
 import { ri } from './acaso.js';
 import { G, IDS } from './jogos/indice.js';
 import { S, apaga, exporta, guarda, importa, jogo, mudaNome } from './progresso.js';
-import { home, ver } from './casa.js';
+import { ver } from './casa.js';
+import { mundo } from './mundo.js';
 import { ecra, leConta, textoEstado } from './conta.js';
 import { mensagem } from './entrada.js';
 import { agoraSincroniza, entraOutraVez, passaAConta, saiDaConta, sinc } from './app.js';
@@ -15,8 +16,8 @@ const porta = () => {
   $('pq').textContent = `Só para adultos: quanto é ${a} × ${b}?`;
   $('conta').value = '';
 };
-$('toPais').onclick = () => {
-  // no aparelho do pai, a serra é só para experimentar
+$('toPais').onclick = $('mpais').onclick = () => {
+  // no aparelho do pai, isto é só para experimentar
   if (ecra(leConta()) == 'painel') return ver('painel');
   ver('pais');
   $('porta').hidden = false;
@@ -25,7 +26,7 @@ $('toPais').onclick = () => {
   porta();
   $('conta').focus();
 };
-$('volta').onclick = () => home();
+$('volta').onclick = () => mundo();
 $('porta').onsubmit = (e) => {
   e.preventDefault();
   if (+$('conta').value != cta || !$('conta').value) {
@@ -93,8 +94,8 @@ $('csai').onclick = async (e) => {
   sai($('cest'));
 };
 $('exper').onclick = () => {
-  home();
-  $('toPais').textContent = 'Voltar aos indicadores';
+  mundo();
+  $('toPais').textContent = $('mpais').textContent = 'Voltar aos indicadores';
 };
 $('cpassa').onclick = () => passaAConta(); // app.js ainda não correu quando isto é lido
 $('psai').onclick = () => sai($('pest'));

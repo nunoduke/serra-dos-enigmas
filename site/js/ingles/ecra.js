@@ -1,13 +1,13 @@
 import { $, J } from '../util.js';
 import { pick, rng } from '../acaso.js';
 import { hoje } from '../calendario.js';
-import { home, ver } from '../casa.js';
-import { lince } from '../desenhos.js';
-import { LICAO, PALAVRAS, TEMAS } from './conteudo.js';
+import { ver } from '../casa.js';
+import { corpo, lince } from '../desenhos.js';
+import { LICAO, ORDEM, PALAVRAS, TEMAS } from './conteudo.js';
 import { cena, desenho } from './desenhos.js';
 import { licao } from './licao.js';
 import { passos, treino } from './perguntas.js';
-import { I, acabou, guarda, ouviu, respondeu } from './progresso.js';
+import { I, aberta, acabou, descobertas, guarda, ouviu, respondeu, seguinte } from './progresso.js';
 import { leitor } from './som.js';
 import { SONS } from './sons.js';
 
@@ -203,8 +203,43 @@ const sai = () => {
   cala();
   reg.sai();
   L = null;
-  home();
+  caminho();
 };
+
+const CADEADO =
+  '<svg viewBox="0 0 100 100"><path d="M30 46V32a20 20 0 0 1 40 0v14" fill="none" stroke="#66583f" stroke-width="10"/><rect x="18" y="44" width="64" height="46" rx="10" fill="#f2b417" stroke="#66583f" stroke-width="5"/><circle cx="50" cy="64" r="7" fill="#66583f"/></svg>';
+/** O caminho: as 12 lições, por temas. */
+export const caminho = () => {
+  ver('caminho');
+  const n = descobertas(I),
+    prox = seguinte(I, ORDEM);
+  $('cfl').innerHTML = lince;
+  $('cbal').textContent = !n
+    ? 'Olá! Vamos aprender inglês? Toca na primeira lição.'
+    : `Já descobriste ${n} palavra${n == 1 ? '' : 's'}.${prox ? '' : ' Fizeste as 12 lições! Podes repetir as que quiseres.'}`;
+  $('ctreina').hidden = !I.licoes['animais-3'];
+  $('ctemas').innerHTML = J(
+    TEMAS,
+    (t) =>
+      `<h2>${t.nome}</h2><div class="licoes">${J(t.licoes, ({ id, palavras }, i) => {
+        const feita = I.licoes[id]?.n > 0,
+          abre = aberta(I, ORDEM, id),
+          estado = feita ? 'feita' : id == prox ? 'seguinte' : abre ? 'aberta' : 'fechada';
+        return `<button class="lic ${estado}" data-l="${id}" aria-label="${t.nome}, lição ${i + 1}, ${estado}"><i aria-hidden="true">${abre ? desenho(palavras[0]) : CADEADO}</i><span>Lição ${i + 1}</span>${id == prox ? `<div class="aqui">${corpo}</div>` : ''}</button>`;
+      })}</div>`,
+  );
+  if (!prox) return;
+  // os sons ficam à mão, para o primeiro toque já tocar
+  som.prepara([...LICAO[prox].palavras, ...LICAO[prox].frases.map((f) => f.id)]);
+  $('ctemas').querySelector('.seguinte').scrollIntoView({ block: 'nearest' });
+};
+$('ctemas').onclick = (e) => {
+  const id = e.target.closest('button')?.dataset.l;
+  if (!id) return;
+  if (aberta(I, ORDEM, id)) joga(id);
+  else $('cbal').textContent = 'Primeiro, faz a lição que está com o Pintas.';
+};
+$('ctreina').onclick = () => joga('rever-1');
 
 $('louvir').onclick = () => {
   reg.mexeu();

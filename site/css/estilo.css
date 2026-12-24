@@ -343,18 +343,21 @@ main.porta .nota {
     sans-serif;
 }
 #game,
+#caminho,
 #licao {
   min-height: 100vh;
   background: var(--bg);
   padding-bottom: 40px;
 }
 #top,
-#ltop {
+#ltop,
+#ctop {
   background: var(--mid);
   padding-block: 10px;
 }
 #top .w,
-#ltop .w {
+#ltop .w,
+#ctop .w {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -378,6 +381,7 @@ main.porta .nota {
   background: var(--ink);
 }
 #fala,
+#cfala,
 #lfala {
   display: flex;
   gap: 14px;
@@ -385,11 +389,13 @@ main.porta .nota {
   margin-block: 16px;
 }
 #fala > div:first-child,
+#cfala > div:first-child,
 #lfala > div:first-child {
   flex: none;
   width: clamp(64px, 13vw, 96px);
 }
 #bal,
+#cbal,
 #lbal {
   flex: 1;
   background: var(--card);
@@ -1190,4 +1196,122 @@ body:not(.sem-conta) .so-local {
   display: block;
   font-size: 30px;
   line-height: 1.2;
+}
+#mpintas {
+  width: 96px;
+}
+#mundos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+#mundos button {
+  padding: 16px 8px;
+  border-radius: 24px;
+  border: 4px solid #c8322b;
+  background: #fffbe9;
+  color: #2c2418;
+  font-size: 16px;
+  line-height: 1.3;
+}
+#mundos svg {
+  width: min(120px, 84%);
+  margin: 0 auto 8px;
+}
+#mundos b {
+  display: block;
+  font:
+    800 26px Grandstander,
+    sans-serif;
+}
+#hmundo {
+  flex: none;
+}
+#caminho h1 {
+  font-size: clamp(24px, 5vw, 34px);
+}
+#caminho h2 {
+  margin: 22px 0 14px;
+}
+#cfala {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  margin: 0;
+  padding-block: 12px;
+  flex-wrap: wrap;
+  background: var(--bg);
+}
+#ctreina {
+  margin: auto;
+}
+.licoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 560px;
+  position: relative;
+}
+.licoes::before {
+  content: '';
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 44px;
+  border-top: 8px dotted var(--mid);
+}
+.lic {
+  position: relative;
+  scroll-margin-block: 170px 24px;
+  font-weight: 700;
+}
+.lic i {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  aspect-ratio: 1;
+  margin: 0 auto 6px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #c9e6e6;
+  border: 5px solid #c8322b;
+}
+.lic i svg {
+  width: 100%;
+}
+.lic i text[font-size='15'] {
+  display: none; /* o nome da cor não cabe no círculo; a lição diz «Cores» por cima */
+}
+.lic.fechada i {
+  background: #e4dcc8;
+  border-color: #a89c80;
+}
+.lic.fechada i svg {
+  width: 42%;
+}
+.lic.fechada span {
+  color: var(--soft);
+}
+.lic.feita i {
+  border-color: #21733f;
+}
+.lic.feita::after {
+  content: '✓';
+  position: absolute;
+  left: calc(50% + 20px);
+  top: -4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #21733f;
+  color: #fff;
+  font: 700 20px/32px sans-serif;
+}
+.aqui {
+  position: absolute;
+  left: calc(50% + 24px);
+  top: 30px;
+  width: 42px;
+  pointer-events: none;
+  animation: bob 2.6s ease-in-out infinite;
 }

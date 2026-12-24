@@ -43,12 +43,21 @@
 </div>
 <h2>Este aparelho</h2>
 <p class="nota">O que jogares neste aparelho não fica registado.</p>
-<div class="row"><button class="b" id="exper">Experimentar os jogos</button><button class="b" id="puso">Mudar o uso deste aparelho</button><button class="b" id="psai">Sair da conta</button></div>
+<div class="row"><button class="b" id="exper">Experimentar</button><button class="b" id="puso">Mudar o uso deste aparelho</button><button class="b" id="psai">Sair da conta</button></div>
 <h2>Dados da conta</h2>
 <div class="row"><button class="b" id="pdesc">Descarregar os dados</button></div>
 <form id="papag"><p class="nota">Apagar tudo da conta deita fora o progresso e o histórico em todos os aparelhos, e não se pode desfazer. Descarrega os dados antes, se os quiseres guardar.</p>
 <div class="row"><label for="ppal">Escreve APAGAR</label><input id="ppal" autocomplete="off" autocapitalize="characters"><button class="b">Apagar tudo da conta</button></div></form>
 <p id="pest" role="status"></p></div>
+</main>
+
+<main id="mundo" class="porta" hidden>
+<div><div id="mpintas"></div><h1 id="mola"></h1>
+<div id="mundos">
+<button id="mjogos"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M0 90L38 22 62 60 80 34 120 90z" fill="#4d9a8c"/><path d="M38 22l-12 22 9-4 7 6 8-4z" fill="#fff"/><path d="M0 90Q40 60 120 78v12z" fill="#e9a92c"/><path d="M80 34V8l20 8-20 8" fill="#c8322b" stroke="#7a3b12" stroke-width="3" stroke-linejoin="round"/></svg><b>Jogos</b>Serra dos Enigmas</button>
+<button id="mingles"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M18 8h84q12 0 12 12v34q0 12-12 12H58L36 86V66H18Q6 66 6 54V20Q6 8 18 8z" fill="#2468c4"/><path d="M34 30h12l14-12v38L46 44H34z" fill="#fff"/><path d="M70 28q8 9 0 18M79 20q16 17 0 34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><b>Inglês</b>Ouve e descobre</button>
+</div>
+<button class="b" id="mpais">Área dos pais</button></div>
 </main>
 
 <main id="home" hidden>
@@ -66,7 +75,7 @@
 <g fill="#d8372f"><circle cx="150" cy="610" r="9"/><circle cx="172" cy="622" r="8"/><circle cx="560" cy="615" r="9"/><circle cx="860" cy="618" r="9"/><circle cx="1010" cy="606" r="8"/></g>
 </svg>
 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="path" fill="none" stroke="light-dark(#fff3cf,#c9a65a)" stroke-width="16" stroke-linecap="round" stroke-dasharray="1 24" vector-effect="non-scaling-stroke"/></svg>
-<header class="w"><div><h1>Serra dos Enigmas</h1><p id="ola" aria-live="polite"></p></div></header>
+<header class="w"><div><h1>Serra dos Enigmas</h1><p id="ola" aria-live="polite"></p></div><button class="b" id="hmundo">Início</button></header>
 <div id="stops"></div><div id="pintas"></div>
 </section>
 
@@ -84,6 +93,14 @@
 <div id="fala"><div id="fl"></div><div id="bal" aria-live="polite"></div><button class="b" id="ouvir" hidden>Ouvir</button></div>
 <div id="tab"></div>
 <div id="act" class="row mid"><button class="b" id="dica">Dá-me uma dica</button><button class="b p" id="cont" hidden>Continuar</button></div>
+</div>
+</main>
+
+<main id="caminho" hidden>
+<div id="ctop"><div class="w"><button class="b" id="cmundo">Início</button><h1>Inglês</h1></div></div>
+<div class="w">
+<div id="cfala"><div id="cfl"></div><div id="cbal" aria-live="polite"></div><button class="b p" id="ctreina">Treinar palavras</button></div>
+<div id="ctemas"></div>
 </div>
 </main>
 

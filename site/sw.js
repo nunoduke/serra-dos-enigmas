@@ -14,6 +14,7 @@ const BASE = [
   'js/calendario.js',
   'js/progresso.js',
   'js/casa.js',
+  'js/mundo.js',
   'js/jogar.js',
   'js/pais.js',
   'js/firebase-config.js',

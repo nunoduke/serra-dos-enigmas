@@ -3,9 +3,12 @@ import { acorda, home } from './casa.js';
 import { SEM_CONTA, ecra, esqueceConta, guardaConta, leConta } from './conta.js';
 import { mostraEntrada, mostraEscolha } from './entrada.js';
 import { fila, local } from './fila.js';
+import { caminho, ligaIngles } from './ingles/ecra.js';
+import * as ingles from './ingles/progresso.js';
 import { liga } from './jogar.js';
+import { mundo } from './mundo.js';
 import * as nuvem from './nuvem.js';
-import { S, esqueceLimpeza, experimenta, junta, novo, substitui, valida } from './progresso.js';
+import * as jogos from './progresso.js';
 import { registo } from './registo.js';
 import { mostraPainel } from './painel.js';
 import { encadeia, sincroniza } from './sincroniza.js';
@@ -29,28 +32,36 @@ let mudou = false;
 /** Guarda na conta o que falta. Nunca lança: sem rede, fica para a próxima. */
 export const agoraSincroniza = async () => {
   await sinc?.corre();
-  if (!mudou || $('home').hidden) return;
+  if (!mudou) return;
+  // com um jogo ou uma lição a meio não se mexe em nada: esses ecrãs voltam a desenhar-se ao sair
+  const ecras = { mundo, home, caminho },
+    a = Object.keys(ecras).find((x) => !$(x).hidden);
+  if (!a) return;
   mudou = false;
   const y = scrollY;
-  home();
+  ecras[a]();
   scrollTo(0, y);
 };
-const ligaJogos = (familia) =>
+const ligaModulo = (familia, modulo, { novo, valida, junta, substitui }, le, copia) =>
   sincroniza({
     nuvem,
     fila: fila(),
     familia,
-    modulo: 'jogos',
+    modulo,
     novo,
     valida,
     junta,
-    le: () => S,
+    le,
     grava: (p) => {
       substitui(p);
       mudou = true;
     },
+    copia,
+  });
+const ligaConta = (familia) =>
+  encadeia([
     // `null` deita fora a cópia
-    copia: (p) => {
+    ligaModulo(familia, 'jogos', jogos, () => jogos.S, (p) => {
       try {
         // só a primeira vez: é a salvaguarda do que havia antes de existir conta
         if (!p) localStorage.removeItem('serra-copia');
@@ -58,9 +69,14 @@ const ligaJogos = (familia) =>
       } catch {
         /* sem espaço: segue sem cópia */
       }
-    },
-  });
-const ligaConta = (familia) => encadeia([ligaJogos(familia)]);
+    }),
+    // o inglês nasceu já com conta: não há nada anterior para salvaguardar
+    ligaModulo(familia, 'ingles', ingles, () => ingles.I, () => {}),
+  ]);
+const esqueceLimpeza = () => {
+  jogos.esqueceLimpeza();
+  ingles.esqueceLimpeza();
+};
 /** Regista as séries jogadas neste aparelho, ou `null` se aqui nada se regista. */
 let reg = null;
 const ligaRegisto = () =>
@@ -80,10 +96,12 @@ const abre = (conta) => {
   sinc = guardaNaConta ? ligaConta(conta.familia) : null;
   reg = guardaNaConta ? ligaRegisto() : null;
   liga(reg);
+  ligaIngles(reg);
   if (e == 'entrada') mostraEntrada((c) => entrou({ ...c, uso: null }), () => aceita(SEM_CONTA));
   else if (e == 'escolha') mostraEscolha((uso) => aceita({ ...conta, uso }));
   else if (e == 'painel') {
-    experimenta();
+    jogos.experimenta();
+    ingles.experimenta();
     // tudo o que sai do painel recomeça numa página nova: esta está em modo de experimentar
     mostraPainel({
       familia: conta.familia,
@@ -99,7 +117,7 @@ const abre = (conta) => {
     });
   } else {
     reg?.recupera();
-    home();
+    mundo();
     agoraSincroniza();
   }
 };
