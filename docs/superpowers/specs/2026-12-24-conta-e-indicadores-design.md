@@ -1,6 +1,6 @@
 # Conta Google, progresso na nuvem e indicadores: desenho
 
-Data: 2026-12-24. Estado: **aprovado** a 2026-12-24, e ajustado no mesmo dia para vários módulos. Nada disto está construído.
+Data: 2026-12-24. Estado: **aprovado** a 2026-12-24, e ajustado no mesmo dia para vários módulos. **Construído e publicado.** Fica como registo das decisões; o estado atual está na [documentação técnica](../../tecnica.md).
 
 Este repositório é público. Aqui, nas regras e nos testes não entram emails, nomes nem identificadores de contas.
 
