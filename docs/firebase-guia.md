@@ -9,7 +9,7 @@ Este repositório é público: não escrevas aqui emails, nomes nem palavras-pas
 ### 1. Criar o projeto
 
 1. Abre [console.firebase.google.com](https://console.firebase.google.com/) com a **tua** conta Google.
-2. Carrega no botão para criar um projeto e chama-lhe **`serra-do-pintas`**. O identificador que aparece por baixo é público e **não se pode mudar depois**. Se já estiver ocupado, aceita a variação que a consola propuser. Este projeto serve para todos os módulos (Jogos, Língua e os que vierem).
+2. Carrega no botão para criar um projeto e chama-lhe **`serra-do-pintas`**. O identificador que aparece por baixo é público e **não se pode mudar depois**. Se já estiver ocupado, aceita a variação que a consola propuser. Este projeto serve para todos os módulos (Jogos, Inglês e os que vierem).
 3. Se perguntar pela ajuda de IA (Gemini), podes desligar.
 4. **Desliga o Google Analytics.** Não o usamos.
 5. **Create project**. Fica no plano gratuito (Spark). Não é preciso cartão.
@@ -63,6 +63,17 @@ Só depois de o teste correr bem e de as regras estarem escritas.
    | `papel` | string | `crianca` ou `pai` |
 
 3. Só depois de as duas contas terem entrado uma vez na aplicação: **Authentication → Settings → User actions**, e desliga a criação de contas pelos utilizadores.
+
+## Parte 3: quando as regras mudam
+
+Sempre que `firebase/firestore.rules` mudar, e **antes** de publicar o site.
+
+1. Abre a consola com a tua conta e escolhe o projeto. Vai a **Firestore → Rules**.
+2. Clica dentro da caixa do texto, seleciona tudo e apaga. Cola o conteúdo inteiro de `firebase/firestore.rules`.
+3. Confirma que a primeira linha é `rules_version = '2';` e que não aparece nenhum erro a vermelho. Carrega em **Publish**.
+4. As regras podem demorar uns minutos a chegar a todo o lado.
+
+As contas e o progresso não são tocados. Para voltar atrás, a consola guarda o histórico das regras nesse mesmo ecrã.
 
 ## Fontes
 
