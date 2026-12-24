@@ -6,7 +6,7 @@ import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, setDoc, writeBatch } from 'firebase/firestore';
 import { G, nuvem } from './ajuda.js';
 import { resume } from '../site/js/indicadores.js';
-import { novo } from '../site/js/progresso.js';
+import { junta, novo, valida } from '../site/js/progresso.js';
 import { fila } from '../site/js/fila.js';
 import { sincroniza } from '../site/js/sincroniza.js';
 
@@ -57,7 +57,7 @@ test('apagar tudo, em vários lotes, e nada volta de um aparelho antigo', async 
   const m = new Map(), f = fila({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) });
   f.poe('antigo', R(1, '2026-12-24')); f.poe('novo', { ...R(2, '2026-12-24'), inicio: 6000, fim: 6001 });
   let local = { ...novo(), t: 4000, nome: 'Zé', dias: { '2026-12-24': [0] } };
-  await sincroniza({ nuvem, fila: f, familia: 'f1', modulo: 'jogos', le: () => local, grava: (p) => { local = p; }, copia() {} }).corre();
+  await sincroniza({ nuvem, fila: f, familia: 'f1', modulo: 'jogos', novo, valida, junta, le: () => local, grava: (p) => { local = p; }, copia() {} }).corre();
   assert.deepEqual([local.nome, local.dias], ['', {}]);
   assert.deepEqual((await nuvem.leTudo('f1')).registos.map((r) => r.id), ['novo']);
 });

@@ -1,5 +1,3 @@
-import { junta, novo, valida } from './progresso.js';
-
 /** Texto igual para o mesmo progresso, seja qual for a ordem em que veio. */
 const texto = (p) =>
   JSON.stringify(p, (k, v) =>
@@ -8,8 +6,9 @@ const texto = (p) =>
 /**
  * Põe o aparelho e a conta iguais: primeiro o progresso, depois os registos por enviar.
  * Nunca lança: o que falhar fica no aparelho para a próxima vez.
+ * `novo`, `valida` e `junta` são do progresso do módulo.
  */
-export const sincroniza = ({ nuvem, fila, familia, modulo, le, grava, copia }) => {
+export const sincroniza = ({ nuvem, fila, familia, modulo, novo, valida, junta, le, grava, copia }) => {
   let aCorrer = null,
     problema = null,
     guardado = null; // o que a conta tem, em texto
@@ -61,5 +60,22 @@ export const sincroniza = ({ nuvem, fila, familia, modulo, le, grava, copia }) =
   return {
     corre: () => (aCorrer ??= passagem().finally(() => (aCorrer = null))),
     estado: () => ({ porEnviar: fila.lista().length, problema }),
+  };
+};
+/** Sincroniza vários módulos, um a seguir ao outro. O que falha num não impede o seguinte. */
+export const encadeia = (lista) => {
+  let aCorrer = null;
+  const todos = async () => {
+    for (const s of lista) await s.corre();
+  };
+  return {
+    corre: () => (aCorrer ??= todos().finally(() => (aCorrer = null))),
+    estado: () => {
+      const es = lista.map((s) => s.estado());
+      return {
+        porEnviar: Math.max(0, ...es.map((e) => e.porEnviar)), // a fila é a mesma para todos
+        problema: ['sem-sessao', 'sem-rede', 'outro'].find((p) => es.some((e) => e.problema == p)) ?? null,
+      };
+    },
   };
 };

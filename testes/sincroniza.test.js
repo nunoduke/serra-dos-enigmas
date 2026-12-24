@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fila as novaFila } from '../site/js/fila.js';
-import { novo } from '../site/js/progresso.js';
-import { sincroniza } from '../site/js/sincroniza.js';
+import { junta, novo, valida } from '../site/js/progresso.js';
+import { encadeia, sincroniza } from '../site/js/sincroniza.js';
 
 const falha = (code) => { throw Object.assign(new Error(code), { code }); };
 const s = (inicio = 1) => ({ v: 1, modulo: 'jogos', inicio });
@@ -27,7 +27,7 @@ const monta = ({ local = novo(), remoto = null, apagadoEm = 0, series = [], erro
       w.registos[id] = x;
     },
   };
-  w.sinc = sincroniza({ nuvem: w.nuvem, fila: f, familia: 'f1', modulo: 'jogos', le: () => w.local,
+  w.sinc = sincroniza({ nuvem: w.nuvem, fila: f, familia: 'f1', modulo: 'jogos', novo, valida, junta, le: () => w.local,
     grava: (p) => { w.passos.push('grava'); w.local = p; }, copia: (p) => { w.passos.push(['copia', p?.dias ?? null]); } });
   w.ids = () => f.lista().map((i) => i.id);
   return w;
@@ -108,4 +108,31 @@ test('limpeza total com o relógio do pai adiantado: as séries feitas depois se
   const w = monta({ remoto: P({ t: tarde, r: tarde }), apagadoEm: tarde, series: [['antiga', s(agora - 5000)]] });
   await w.sinc.corre(); assert.deepEqual([w.ids(), Object.keys(w.registos)], [[], []]);
   w.fila.poe('nova', s(Date.now())); await w.sinc.corre(); assert.deepEqual(Object.keys(w.registos), ['nova']);
+});
+
+test('qualquer módulo: usa as funções que recebe', async () => {
+  let local = { x: 1 }, remoto = { x: 4 };
+  const nuvem = { trocaProgresso: async (f, m, g) => { assert.deepEqual([f, m], ['f1', 'ingles']); remoto = g({ progresso: remoto, apagadoEm: 0 }); return { progresso: remoto, apagadoEm: 0 }; } };
+  await sincroniza({ nuvem, fila: { lista: () => [] }, familia: 'f1', modulo: 'ingles', novo: () => ({ x: 0 }), valida: (p) => p, junta: (a, b) => ({ x: Math.max(a.x, b.x) }),
+    le: () => local, grava: (p) => { local = p; }, copia: () => {} }).corre();
+  assert.deepEqual([local, remoto], [{ x: 4 }, { x: 4 }]);
+});
+/** Um módulo a fingir: demora um instante e fica com o problema dado. */
+const modulo = (nome, problema, passos, porEnviar = 0) => ({ corre: async () => { passos.push(nome + ' começa'); await null; await null; passos.push(nome + ' acaba'); }, estado: () => ({ porEnviar, problema }) });
+test('encadeia: um módulo de cada vez, mesmo que o primeiro falhe, e sem correr a dobrar', async () => {
+  const passos = [], e = encadeia([modulo('a', 'outro', passos), modulo('b', null, passos)]);
+  await Promise.all([e.corre(), e.corre()]);
+  assert.deepEqual(passos, ['a começa', 'a acaba', 'b começa', 'b acaba']);
+  await e.corre(); assert.equal(passos.length, 8);
+});
+test('encadeia: a fila é comum e mostra-se o problema mais grave', () => {
+  const est = (...ps) => encadeia(ps.map((p) => modulo('m', p, [], 3))).estado();
+  assert.deepEqual(est('outro', 'sem-sessao'), { porEnviar: 3, problema: 'sem-sessao' });
+  assert.equal(est('outro', 'sem-rede').problema, 'sem-rede'); assert.equal(est(null, 'outro').problema, 'outro'); assert.equal(est(null, null).problema, null);
+});
+test('um módulo recusado pela nuvem não trava o outro nem a fila', async () => {
+  const w = monta({ local: P({ t: 5, nome: 'Zé' }), series: [['a', s()]] });
+  const mau = sincroniza({ nuvem: { trocaProgresso: async () => falha('recusada') }, fila: w.fila, familia: 'f1', modulo: 'ingles', novo, valida, junta, le: novo, grava() {}, copia() {} });
+  for (const lista of [[w.sinc, mau], [mau, w.sinc]]) { const e = encadeia(lista); await e.corre(); assert.equal(e.estado().problema, 'outro'); }
+  assert.equal(w.remoto.nome, 'Zé'); assert.deepEqual([Object.keys(w.registos), w.ids()], [['a'], []]);
 });

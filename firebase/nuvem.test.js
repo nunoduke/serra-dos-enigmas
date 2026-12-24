@@ -60,13 +60,13 @@ test('sem rede dá erro em vez de ficar à espera', async () => {
 });
 test('aparelho, fila, sincronização e regras verdadeiras, de ponta a ponta', async () => {
   const { fila } = await import('../site/js/fila.js'), { nova, fecha } = await import('../site/js/series.js');
-  const { novo, anota } = await import('../site/js/progresso.js'), { sincroniza } = await import('../site/js/sincroniza.js');
+  const { novo, valida, junta, anota } = await import('../site/js/progresso.js'), { sincroniza } = await import('../site/js/sincroniza.js');
   const m = new Map(), f = fila({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) });
   const j = { l: 1, ok: 1, lim: 1, up: 0, dn: 0, t: 5, seg: 0, rec: 0 }; anota(j, true);
   let local = { ...novo(), t: 5, nome: 'Zé', jogos: { mir: j }, dias: { '2026-12-24': [0] } };
   for (const id of ['a', 'b']) { const x = fecha(nova({ jogo: 'mir', nivel: 1, modo: 'dia' }, 1000, id), { fim: 9000, ativo: 8, completa: true }); f.poe(x.id, x.serie); }
   G.entra();
-  const sinc = sincroniza({ nuvem, fila: f, familia: 'f1', modulo: 'jogos', le: () => local, grava: (p) => { local = p; }, copia() {} });
+  const sinc = sincroniza({ nuvem, fila: f, familia: 'f1', modulo: 'jogos', novo, valida, junta, le: () => local, grava: (p) => { local = p; }, copia() {} });
   await sinc.corre();
   assert.deepEqual(sinc.estado(), { porEnviar: 0, problema: null });
   assert.deepEqual((await ve('familias/f1/estado/jogos')).progresso, local);

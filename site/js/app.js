@@ -5,10 +5,10 @@ import { mostraEntrada, mostraEscolha } from './entrada.js';
 import { fila, local } from './fila.js';
 import { liga } from './jogar.js';
 import * as nuvem from './nuvem.js';
-import { S, esqueceLimpeza, experimenta, substitui } from './progresso.js';
+import { S, esqueceLimpeza, experimenta, junta, novo, substitui, valida } from './progresso.js';
 import { registo } from './registo.js';
 import { mostraPainel } from './painel.js';
-import { sincroniza } from './sincroniza.js';
+import { encadeia, sincroniza } from './sincroniza.js';
 import './pais.js';
 
 $('trees').innerHTML = J(
@@ -35,12 +35,15 @@ export const agoraSincroniza = async () => {
   home();
   scrollTo(0, y);
 };
-const ligaConta = (familia) =>
+const ligaJogos = (familia) =>
   sincroniza({
     nuvem,
     fila: fila(),
     familia,
     modulo: 'jogos',
+    novo,
+    valida,
+    junta,
     le: () => S,
     grava: (p) => {
       substitui(p);
@@ -57,6 +60,7 @@ const ligaConta = (familia) =>
       }
     },
   });
+const ligaConta = (familia) => encadeia([ligaJogos(familia)]);
 /** Regista as séries jogadas neste aparelho, ou `null` se aqui nada se regista. */
 let reg = null;
 const ligaRegisto = () =>
