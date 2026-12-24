@@ -11,8 +11,9 @@ import caminho from './caminho.js';
 import detetive from './detetive.js';
 import cofre from './cofre.js';
 import miradouro from './miradouro.js';
+import mochila from './mochila.js';
 
-export const JOGOS = [sequencias, intruso, quadro, balanca, sudoku, caminho, detetive, cofre, miradouro];
+export const JOGOS = [sequencias, intruso, quadro, balanca, sudoku, caminho, detetive, cofre, miradouro, mochila];
 export const G = Object.fromEntries(JOGOS.map((j) => [j.id, j]));
 export const IDS = JOGOS.map((j) => j.id);
 /** Jogos de escolha múltipla (sem `desenha`) e jogos com tabuleiro próprio. */

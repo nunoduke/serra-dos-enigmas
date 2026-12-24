@@ -944,3 +944,86 @@ body:not(.sem-conta) .so-local {
   display: block;
   font-size: 16px;
 }
+.moc {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  max-width: 520px;
+  margin: 0 auto 16px;
+}
+.moc .saco {
+  width: min(300px, 100%);
+  padding: 14px 16px 10px;
+  text-align: center;
+  color: #fff;
+  background: #2c6b42;
+  border: 5px solid #1b4a2c;
+  border-radius: 60px 60px 24px 24px;
+}
+.moc .saco p {
+  margin: 0;
+}
+.moc .saco p b {
+  font-size: 26px;
+  white-space: nowrap;
+}
+.moc .dentro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 60px;
+  margin: 8px 0;
+  padding: 4px;
+  border-radius: 14px;
+  background: #fff3cf;
+  color: #2c2418;
+}
+.moc .dentro svg {
+  width: 44px;
+  height: 44px;
+}
+.moc .soma {
+  font-size: 22px;
+  font-weight: 700;
+}
+.moc .objs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 8px;
+}
+.moc .objs button {
+  position: relative;
+  width: clamp(62px, 17.5vw, 84px);
+  padding: 8px 2px 6px;
+  border: 3px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+.moc .objs svg {
+  width: 50px;
+  height: 50px;
+  margin: 0 auto 4px;
+}
+.moc .objs b {
+  font-size: 18px;
+  white-space: nowrap;
+}
+.moc .objs [aria-pressed='true'] {
+  border-color: var(--ok);
+  background: var(--sel);
+}
+.moc .objs [aria-pressed='true']::after {
+  content: '✓';
+  position: absolute;
+  right: -8px;
+  top: -8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #21733f;
+  color: #fff;
+  font: 700 17px/28px sans-serif;
+}
