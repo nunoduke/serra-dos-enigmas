@@ -17,7 +17,7 @@ Hoje o progresso vive em cada aparelho e guarda pouco: nível, séries feitas e 
 A conta serve para mais do que jogos. A «Serra» é o mundo todo e o Pintas acompanha a criança em cada módulo:
 
 - **Jogos** (`jogos`): a Serra dos Enigmas, tal como está. É o único módulo desta versão.
-- **Língua** (`lingua`): lições de inglês e português. Terá desenho próprio, depois de esta versão estar a funcionar.
+- **Inglês** (`ingles`): o primeiro contacto com o inglês. Tem [desenho próprio](2026-12-24-modulo-ingles-design.md). Substitui o módulo «Língua» aqui previsto; o apoio à escola será outro módulo.
 
 Login, regras de acesso, tempo ativo e fila offline são comuns. O progresso e os dados de cada registo são de cada módulo. Enquanto só houver um módulo, a criança entra direta nos jogos; o ecrã «Olá! Onde vamos hoje?» nasce com o segundo.
 
