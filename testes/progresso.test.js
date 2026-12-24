@@ -110,6 +110,19 @@ test('juntar um código nunca apaga nada, venha de que limpeza vier', async () =
     assert.deepEqual([p.S.jogos.mir.l, p.S.jogos.cof.l, Object.keys(p.S.dias).sort(), p.S.r], [3, 2, ['2026-12-01', '2026-12-20'], meu]);
   }
 });
+test('o código leva o inglês num campo à parte, e a versão antiga da aplicação ignora-o', async () => {
+  const jogos = { ...cheia, jogos: { mir: J({ l: 3, max: 3, t: 50 }) } }, ingles = { v: 1, t: 7, r: 0, licoes: { 'animais-1': { n: 1, t: 7 } }, palavras: {} }, codigo = exporta(jogos, ingles);
+  assert.deepEqual(le(codigo), jogos);
+  const { p } = await comArmazem(novo());
+  assert.deepEqual(p.importa(codigo), { ingles }); assert.equal(p.S.jogos.mir.l, 3);
+});
+test('um código antigo ou com o inglês estragado traz os jogos na mesma', async () => {
+  for (const [codigo, ingles] of [[exporta(cheia), undefined], [exporta(cheia, 'lixo'), 'lixo'], [exporta(cheia, null), null]]) {
+    const { p } = await comArmazem(novo());
+    assert.deepEqual(p.importa(codigo), { ingles }); assert.equal(p.S.jogos.mir.l, 3);
+  }
+  const { p } = await comArmazem(cheia); assert.equal(p.importa('lixo'), null); assert.equal(p.S.jogos.mir.l, 3);
+});
 
 /** Outra janela com o mesmo localStorage. */
 const outraJanela = () => import(`../site/js/progresso.js?c=${copia++}`);

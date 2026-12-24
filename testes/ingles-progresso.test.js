@@ -72,6 +72,16 @@ test('inglês: o que vem da conta só entra se for válido', async () => {
   const { p, le } = await comArmazem(); p.substitui(null); assert.equal(le(), null);
   p.substitui(P({ t: 5, palavras: { cat: W({ f: 2, t: 5 }) } })); assert.deepEqual([p.I.palavras.cat.f, le().palavras.cat.f, le().t], [2, 2, 5]);
 });
+test('inglês: o que vem num código acrescenta e nunca apaga; em falta ou estragado, fica tudo como estava', async () => {
+  for (const [meu, dele] of [[0, 900], [900, 0]]) {
+    const { p, le } = await comArmazem(P({ t: 5, r: meu, palavras: { cat: W({ f: 1, t: 5 }) } }));
+    p.acrescenta(P({ t: 9, r: dele, licoes: { 'animais-1': { n: 1, t: 9 } }, palavras: { dog: W({ t: 9 }) } }));
+    assert.deepEqual([Object.keys(le().palavras).sort(), le().licoes['animais-1'].n, le().r], [['cat', 'dog'], 1, meu]);
+  }
+  const antes = P({ t: 5, palavras: { cat: W({ t: 5 }) } }), { p, le } = await comArmazem(antes);
+  for (const x of [undefined, null, 'lixo', { v: 2 }]) p.acrescenta(x);
+  assert.deepEqual(le(), antes);
+});
 test('inglês: sem armazenamento aprende-se na mesma', async () => {
   globalThis.localStorage = { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } };
   const p = await janela(); p.ouviu(p.I, 'cat', 1); assert.doesNotThrow(() => { p.guarda(); p.apaga(); p.esqueceLimpeza(); }); delete globalThis.localStorage;

@@ -1,6 +1,8 @@
 import { $, J } from './util.js';
 import { ri } from './acaso.js';
 import { G, IDS } from './jogos/indice.js';
+import * as ingles from './ingles/progresso.js';
+import { ORDEM } from './ingles/conteudo.js';
 import { S, apaga, exporta, guarda, importa, jogo, mudaNome } from './progresso.js';
 import { ver } from './casa.js';
 import { mundo } from './mundo.js';
@@ -50,8 +52,9 @@ const relat = () => {
     const j = S.jogos[id] || { l: 1, ok: 0, lim: 0 };
     return `<div><div><b>${G[id].nome}</b><small>${G[id].treina}</small></div><div>${+j.ok ? `${+j.ok} ${j.ok == 1 ? 'série' : 'séries'}<small>${Math.round((j.lim / j.ok) * 100)}% sem ajuda</small>` : '<small>por jogar</small>'}</div><select id="nv-${id}" data-g="${id}" aria-label="Nível de ${G[id].nome}">${J([1, 2, 3], (n) => `<option value="${n}" ${n == j.l ? 'selected' : ''}>Nível ${n}</option>`)}</select></div>`;
   });
+  $('ring').textContent = `Lições de inglês feitas: ${ORDEM.filter((l) => ingles.I.licoes[l]?.n > 0).length} de ${ORDEM.length}.`;
   $('nome').value = S.nome;
-  $('apaga').textContent = 'Apagar todo o progresso';
+  $('apaga').textContent = 'Apagar todo o progresso, jogos e inglês';
 };
 /** Guarda na conta, diz como ficou e devolve-o. Se a rede estiver lenta, não fica à espera para sempre. */
 const estado = async () => {
@@ -114,11 +117,12 @@ $('nome').onchange = (e) => {
 $('apaga').onclick = (e) => {
   if (!/certeza/.test(e.target.textContent)) return (e.target.textContent = 'Tens a certeza? Toca outra vez para apagar');
   apaga();
+  ingles.apaga();
   relat();
   estado();
 };
 $('copia').onclick = async () => {
-  const c = exporta();
+  const c = exporta(S, ingles.I);
   try {
     await navigator.clipboard.writeText(c);
     $('onde').textContent = 'Código copiado.';
@@ -131,6 +135,7 @@ $('copia').onclick = async () => {
 $('cola').onclick = () => {
   const ok = importa($('codigo').value);
   if (ok) {
+    ingles.acrescenta(ok.ingles);
     $('codigo').value = '';
     relat();
     estado();

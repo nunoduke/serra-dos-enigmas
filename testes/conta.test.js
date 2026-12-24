@@ -44,8 +44,8 @@ test('conta: texto estragado ou armazém proibido não rebenta', () => {
 test('estado: só diz «Tudo guardado» quando está mesmo', () => {
   const t = (porEnviar, problema = null) => textoEstado({ porEnviar, problema });
   assert.equal(t(0), 'Tudo guardado');
-  assert.equal(t(1), 'Por enviar: 1 série');
-  assert.equal(t(3, 'sem-rede'), 'Por enviar: 3 séries');
+  assert.equal(t(1), 'Por enviar: 1 registo');
+  assert.equal(t(3, 'sem-rede'), 'Por enviar: 3 registos');
   assert.equal(t(2, 'sem-sessao'), 'Entra outra vez para guardar o progresso.');
   assert.match(t(0, 'sem-rede'), /^Sem internet/);
   assert.match(t(0, 'outro'), /^Não foi possível guardar/);

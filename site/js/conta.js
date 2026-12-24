@@ -43,7 +43,7 @@ export const ecra = (conta) => {
 /** Frase para a Área dos pais. Só diz «Tudo guardado» quando a conta o confirmou. */
 export const textoEstado = ({ porEnviar: n, problema }) => {
   if (problema == 'sem-sessao') return 'Entra outra vez para guardar o progresso.';
-  if (n) return `Por enviar: ${n} ${n == 1 ? 'série' : 'séries'}`;
+  if (n) return `Por enviar: ${n} ${n == 1 ? 'registo' : 'registos'}`;
   if (problema == 'sem-rede') return 'Sem internet. O progresso está guardado neste aparelho.';
   if (problema) return 'Não foi possível guardar na conta. O progresso está neste aparelho.';
   return 'Tudo guardado';

@@ -168,19 +168,26 @@ export const esqueceLimpeza = () => {
   if (!soExperimenta) S.r = 0;
 };
 
-export const exporta = (s = S) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(s))));
-export const le = (codigo) => {
+/** O código para outro aparelho: os jogos, com o inglês num campo que as versões antigas ignoram. */
+export const exporta = (s = S, ingles) => {
+  const b = new TextEncoder().encode(JSON.stringify({ ...s, ingles }));
+  return btoa(Array.from(b, (x) => String.fromCharCode(x)).join(''));
+};
+const abre = (codigo) => {
   try {
-    return valida(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(codigo.trim()), (c) => c.charCodeAt(0)))));
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(codigo.trim()), (c) => c.charCodeAt(0))));
   } catch {
     return null;
   }
 };
+export const le = (codigo) => valida(abre(codigo));
+/** Junta os jogos do código e devolve o resto, por validar, para quem tratar dele; `null` se não for um código. */
 export const importa = (codigo) => {
-  const x = le(codigo);
-  if (!x) return false;
+  const c = abre(codigo),
+    x = valida(c);
+  if (!x) return null;
   // um código serve para acrescentar: a limpeza que ele traga não apaga nada aqui, nem a daqui o que ele traz
   S = junta(S, { ...x, r: S.r });
   guarda();
-  return true;
+  return { ingles: c.ingles };
 };

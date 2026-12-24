@@ -113,6 +113,13 @@ export const substitui = (p) => {
   I = x;
   grava();
 };
+/** Junta o que vem no código de outro aparelho. Só acrescenta: nenhuma limpeza, daqui ou de lá, apaga nada. */
+export const acrescenta = (p) => {
+  const x = valida(p);
+  if (!x) return;
+  I = junta(I, { ...x, r: I.r });
+  guarda();
+};
 /** Daqui em diante usa-se um progresso vazio que não fica guardado. */
 export const experimenta = () => {
   soExperimenta = true;
