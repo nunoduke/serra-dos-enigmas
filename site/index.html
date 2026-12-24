@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Serra dos Enigmas</title>
+<meta name="description" content="Jogos de lógica para crianças do 1.º ciclo, em português de Portugal.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3c64f">
+<link rel="stylesheet" href="css/fontes.css">
+<link rel="stylesheet" href="css/estilo.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+</head>
+<body>
+
+<main id="home">
+<section id="scene">
+<svg viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<circle cx="930" cy="130" r="58" fill="light-dark(#ffe27a,#f5efd2)"/><circle cx="930" cy="130" r="86" fill="light-dark(#ffe27a,#f5efd2)" opacity=".25"/>
+<g fill="light-dark(#fff,#4a7487)" opacity=".85"><path d="M150 190q8-34 44-28q20-34 54-10q34-6 36 38z"/><path d="M640 118q6-24 32-20q16-24 40-6q26-4 28 26z"/></g>
+<path d="M0 360Q130 220 260 310T520 250T800 300T1010 220T1200 320V640H0z" fill="var(--far)"/>
+<path d="M0 360Q130 220 260 310T520 250Q430 300 420 400T0 480z" fill="#0b4a55" opacity=".13"/>
+<path d="M0 420Q240 320 520 390T1200 350V640H0z" fill="var(--mid)"/>
+<path d="M0 420Q240 320 520 390Q420 420 380 520T0 560z" fill="#7a4a00" opacity=".1"/>
+<path d="M0 540Q330 440 690 520T1200 480V640H0z" fill="var(--near)"/>
+<g id="trees"></g>
+<g stroke="light-dark(#b67a12,#8d6a26)" stroke-width="4" stroke-linecap="round" fill="none"><path d="M60 625l-8-30M68 625l2-36M78 625l10-28M330 632l-8-26M340 632l4-32M700 628l-8-28M710 628l3-34M720 628l9-26M1120 625l-8-30M1130 625l4-36"/></g>
+<g fill="#d8372f"><circle cx="150" cy="610" r="9"/><circle cx="172" cy="622" r="8"/><circle cx="560" cy="615" r="9"/><circle cx="860" cy="618" r="9"/><circle cx="1010" cy="606" r="8"/></g>
+</svg>
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="path" fill="none" stroke="light-dark(#fff3cf,#c9a65a)" stroke-width="16" stroke-linecap="round" stroke-dasharray="1 24" vector-effect="non-scaling-stroke"/></svg>
+<header class="w"><div><h1>Serra dos Enigmas</h1><p id="ola"></p></div></header>
+<div id="stops"></div><div id="pintas"></div>
+</section>
+
+<section id="semana"><div class="w"><div id="dias" role="group" aria-label="Dias desta semana"></div></div></section>
+
+<section class="sec"><div class="w"><h2>Treinar</h2><p>Escolhe um jogo. Aqui podes jogar as vezes que quiseres.</p><div id="jogos"></div></div></section>
+<section class="sec" id="cad"><div class="w"><h2>A minha caderneta</h2><p>Cada arca da semana que abrires dá-te um cromo novo.</p><div id="crom"></div></div></section>
+<section class="sec"><div class="w row mid"><button class="b" id="toPais">Área dos pais</button></div></section>
+</main>
+
+<main id="game" hidden>
+<div id="top"><div class="w"><button class="b" id="sair">Sair</button><h2 id="gn"></h2><div id="pts"></div></div></div>
+<div class="w">
+<div id="fala"><div id="fl"></div><div id="bal" aria-live="polite"></div><button class="b" id="ouvir" hidden>Ouvir</button></div>
+<div id="tab"></div>
+<div id="act" class="row mid"><button class="b" id="dica">Dá-me uma dica</button><button class="b p" id="cont" hidden>Continuar</button></div>
+</div>
+</main>
+
+<main id="pais" hidden>
+<div class="w"><div class="row"><button class="b" id="volta">Voltar</button><h1 style="font-size:32px">Área dos pais</h1></div>
+<form id="porta"><label for="conta" id="pq"></label><input id="conta" inputmode="numeric" autocomplete="off"><button class="b p">Entrar</button><p id="pm" role="status"></p></form>
+<div id="dentro" hidden>
+<p id="res" style="margin-top:18px"></p>
+<h2>O que cada jogo treina</h2><div id="rel"></div>
+<p style="margin-top:12px;color:var(--soft)">O nível sobe sozinho depois de três séries seguidas sem erros nem dicas, e desce depois de duas séries seguidas com quatro ou mais erros. Também o podes mudar aqui.</p>
+<h2>Como ajudar sem dar a resposta</h2>
+<ul><li>Pergunta «Como é que descobriste?», sobretudo quando acerta. Explicar o raciocínio consolida-o.</li><li>Quando bloquear: «O que é que já sabes de certeza?» ou «O que é que não pode ser?».</li><li>No Caminho do Lince, deixa a sequência errar. Ver onde falhou e corrigir só esse passo é depurar código.</li><li>Quatro desafios chegam para um dia. Não há penalização por falhar dias, e os desta semana ficam abertos para jogar depois.</li></ul>
+<h2>Definições</h2>
+<div class="row"><label for="nome">Nome para a saudação</label><input id="nome" maxlength="20" autocomplete="off"></div>
+<h2>Mudar de aparelho</h2>
+<p class="nota">O progresso fica guardado neste navegador. Para o levares para outro aparelho, copia o código aqui e cola-o lá, nesta mesma área.</p>
+<div class="row"><button class="b" id="copia">Copiar código</button><label for="codigo">Código de outro aparelho</label><input id="codigo" autocomplete="off"><button class="b" id="cola">Juntar progresso</button></div>
+<p id="onde" role="status" class="nota"></p>
+<button class="b" id="apaga">Apagar todo o progresso</button>
+</div></div>
+</main>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

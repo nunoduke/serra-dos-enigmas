@@ -1,0 +1,16 @@
+{
+  "name": "Serra dos Enigmas",
+  "short_name": "Serra",
+  "description": "Jogos de lógica para crianças, em português de Portugal.",
+  "lang": "pt-PT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8e6",
+  "theme_color": "#f3c64f",
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
