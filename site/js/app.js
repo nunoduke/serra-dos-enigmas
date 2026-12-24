@@ -5,7 +5,7 @@ import { mostraEntrada, mostraEscolha } from './entrada.js';
 import { fila, local } from './fila.js';
 import { liga } from './jogar.js';
 import * as nuvem from './nuvem.js';
-import { S, experimenta, substitui } from './progresso.js';
+import { S, esqueceLimpeza, experimenta, substitui } from './progresso.js';
 import { registo } from './registo.js';
 import { mostraPainel } from './painel.js';
 import { sincroniza } from './sincroniza.js';
@@ -74,7 +74,7 @@ const abre = (conta) => {
   sinc = guardaNaConta ? ligaConta(conta.familia) : null;
   reg = guardaNaConta ? ligaRegisto() : null;
   liga(reg);
-  if (e == 'entrada') mostraEntrada((c) => aceita({ ...c, uso: null }), () => aceita(SEM_CONTA));
+  if (e == 'entrada') mostraEntrada((c) => entrou({ ...c, uso: null }), () => aceita(SEM_CONTA));
   else if (e == 'escolha') mostraEscolha((uso) => aceita({ ...conta, uso }));
   else if (e == 'painel') {
     experimenta();
@@ -82,7 +82,7 @@ const abre = (conta) => {
       familia: conta.familia,
       semSessao: () =>
         mostraEntrada(
-          (c) => aceita({ ...c, uso: c.papel == 'pai' ? 'painel' : null }),
+          (c) => entrou({ ...c, uso: c.papel == 'pai' ? 'painel' : null }),
           () => recomeca(SEM_CONTA),
         ),
       // página nova: esta já está em modo de experimentar
@@ -98,6 +98,10 @@ const aceita = (conta) => {
   guardaConta(conta);
   abre(conta);
 };
+const entrou = (conta) => {
+  esqueceLimpeza();
+  aceita(conta);
+};
 const recomeca = (conta) => {
   guardaConta(conta);
   location.reload();
@@ -110,6 +114,7 @@ export const passaAConta = () => {
 /** Volta a entrar num aparelho que já é da criança, seja qual for a conta usada. */
 export const entraOutraVez = async () => {
   const c = await nuvem.entra();
+  if (c.familia != leConta()?.familia) esqueceLimpeza();
   guardaConta({ ...c, uso: c.papel == 'pai' ? 'crianca' : null });
   sinc = ligaConta(c.familia);
   await agoraSincroniza();

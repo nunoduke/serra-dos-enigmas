@@ -74,3 +74,55 @@ test('nível mais alto: progresso antigo parte do nível atual e juntar fica com
   const x = { ...novo(), t: 1, jogos: { [a]: J({ l: 3, max: 1, t: 1 }) } }, y = { ...novo(), t: 2, jogos: { [a]: J({ l: 1, t: 2 }) } };
   for (const m of [junta(x, y), junta(y, x)]) { assert.equal(m.jogos[a].l, 1); assert.equal(m.jogos[a].max, 3); }
 });
+
+/** Hora local de um dia, para as limpezas. */
+const h = (dia, hora) => new Date(`${dia}T${hora}:00`).getTime();
+const R = h('2026-12-23', '12:00');
+const nosDois = (a, b, ve) => [junta(a, b), junta(b, a)].forEach(ve);
+test('limpeza: o que se jogou depois dela noutro aparelho fica, o anterior não volta', () => {
+  const limpo = { ...novo(), t: R, r: R, jogos: { mir: J({ t: R + 5 }) } };
+  const outro = { ...novo(), t: R + 9, nome: 'Zé', jogos: { seq: J({ l: 3, t: R - 1 }), cof: J({ l: 2, max: 2, t: R + 9 }) }, dias: { '2026-12-22': [0], '2026-12-23': [1], '2026-12-24': [2] }, sem: { '2026-12-14': 3, '2026-12-21': 2 } };
+  nosDois(limpo, outro, (m) => {
+    assert.deepEqual([Object.keys(m.jogos).sort(), m.dias, m.sem, m.r, m.nome], [['cof', 'mir'], { '2026-12-24': [2] }, {}, R, '']);
+    assert.deepEqual(junta(m, outro), junta(outro, m)); assert.deepEqual(junta(m, outro).jogos, m.jogos);
+  });
+});
+test('limpeza: um aparelho que só começou depois dela não perde nada, nem no mesmo dia', () => {
+  const limpo = { ...novo(), t: R, r: R };
+  const outro = { ...novo(), t: R + 9, nome: 'Zé', jogos: { cof: J({ l: 2, t: R + 9 }), seq: J({ ok: 0, t: 0 }) }, dias: { '2026-12-23': [1] }, sem: { '2026-12-21': 1 } };
+  nosDois(limpo, outro, (m) => assert.deepEqual([m.jogos.cof.l, m.dias, m.sem, m.nome], [2, outro.dias, outro.sem, 'Zé']));
+});
+const cheia = { ...novo(), t: 50, nome: 'Zé', jogos: { mir: J({ l: 3, t: 50 }) }, dias: { '2026-12-20': [0, 1] }, sem: { '2026-12-14': 3 } };
+test('apagar sem conta e depois entrar não apaga o que está na conta', async () => {
+  const { p, le } = await comArmazem({ ...novo(), t: 5, jogos: { seq: J({}) } });
+  p.apaga(); assert.ok(le().r > 0); assert.deepEqual(le().jogos, {});
+  p.esqueceLimpeza(); assert.deepEqual([p.S.r, le().r], [0, 0]);
+  const m = p.junta(p.S, cheia); assert.deepEqual([m.jogos.mir.l, m.dias, m.sem], [3, cheia.dias, cheia.sem]);
+});
+test('esquecer a limpeza também serve quando se está a experimentar', async () => {
+  const { p, le } = await comArmazem({ ...novo(), t: 5, r: 5, nome: 'Zé' });
+  p.experimenta(); p.esqueceLimpeza(); assert.deepEqual([le().r, le().nome], [0, 'Zé']);
+});
+test('juntar um código nunca apaga nada, venha de que limpeza vier', async () => {
+  for (const [meu, dele] of [[0, 900], [900, 0]]) {
+    const { p } = await comArmazem({ ...cheia, r: meu });
+    assert.ok(p.importa(exporta({ ...novo(), t: 9, r: dele, jogos: { cof: J({ l: 2, t: 9 }) }, dias: { '2026-12-01': [2] } })));
+    assert.deepEqual([p.S.jogos.mir.l, p.S.jogos.cof.l, Object.keys(p.S.dias).sort(), p.S.r], [3, 2, ['2026-12-01', '2026-12-20'], meu]);
+  }
+});
+
+/** Outra janela com o mesmo localStorage. */
+const outraJanela = () => import(`../site/js/progresso.js?c=${copia++}`);
+test('duas janelas: nenhuma grava por cima da outra', async () => {
+  const { p: a, le } = await comArmazem({ ...novo(), t: 5, nome: 'Zé' }), b = await outraJanela();
+  a.jogo('mir').ok = 1; a.S.jogos.mir.t = 10; a.S.dias['2026-12-24'] = [0]; a.S.nome = 'Ana'; a.guarda();
+  b.jogo('cof').ok = 1; b.S.jogos.cof.t = 11; b.S.dias['2026-12-24'] = [1]; b.guarda();
+  assert.deepEqual([Object.keys(le().jogos).sort(), le().dias['2026-12-24'].sort(), le().nome], [['cof', 'mir'], [0, 1], 'Ana']);
+  assert.deepEqual(b.S, le());
+  a.S.nome = ''; a.guarda(); assert.equal(le().nome, '');
+});
+test('duas janelas: apagar numa não é desfeito pela outra', async () => {
+  const { p: a, le } = await comArmazem({ ...cheia, t: 5 }), b = await outraJanela();
+  a.apaga(); assert.deepEqual([le().jogos, le().dias], [{}, {}]);
+  b.guarda(); assert.deepEqual([le().jogos, le().dias, le().sem, le().nome], [{}, {}, {}, 'Zé']);
+});

@@ -21,7 +21,7 @@ test('«Tudo» conta tudo e não tem barras', () => {
   assert.deepEqual([r.ativo, r.porDia, r.jogos[0].series], [120, [], 2]);
 });
 test('sem ajuda e a precisar de ajuda', () => {
-  const casos = [[5, 1, 20, true], [4, 0, 0, false], [10, 3, 30, false], [5, 0, 0, true]];
+  const casos = [[6, 1, 17, true], [4, 0, 0, false], [10, 3, 30, false], [5, 0, 0, true]];
   for (const [completas, limpas, semAjuda, ajuda] of casos) {
     const j = so(n(completas, (i) => s('mir', i < limpas ? {} : i % 2 ? { dicas: 1 } : { erros: 2 })));
     assert.deepEqual([j.completas, j.semAjuda, j.ajuda], [completas, semAjuda, ajuda]);
@@ -30,9 +30,15 @@ test('sem ajuda e a precisar de ajuda', () => {
 test('29,6 % arredonda para 30 mas continua abaixo do limite', () => {
   const j = so(n(27, (i) => s('mir', i < 8 ? {} : { erros: 1 }))); assert.deepEqual([j.semAjuda, j.ajuda], [30, true]);
 });
-test('desistências contam séries, tempo e erros, mas não a percentagem', () => {
+test('desistências contam em tudo, também na percentagem', () => {
   const j = so([s('mir', { completa: false, erros: 3 }), s('mir', { completa: false })]);
-  assert.deepEqual(j, { id: 'mir', ativo: 120, series: 2, completas: 0, semAjuda: null, erros: 1.5, desistencias: 2, ajuda: false });
+  assert.deepEqual(j, { id: 'mir', ativo: 120, series: 2, completas: 0, semAjuda: 0, erros: 1.5, desistencias: 2, ajuda: false });
+});
+test('um jogo de que se desiste muito precisa de ajuda', () => {
+  assert.equal(so(n(5, () => s('mir', { completa: false }))).ajuda, true);
+  // o exemplo do desenho: 6 séries, 4 desistências, 1 sem ajuda
+  const j = so([...n(4, () => s('mir', { completa: false })), s('mir'), s('mir', { erros: 1 })]);
+  assert.deepEqual([j.semAjuda, j.ajuda], [17, true]);
 });
 test('erros por série com uma casa', () => assert.equal(so([s('mir', { erros: 1 }), s('mir'), s('mir')]).erros, 0.3));
 test('mais jogados por tempo e, em empate, por séries', () => {

@@ -1,5 +1,8 @@
-// Rede primeiro, cache se não houver rede: as atualizações chegam logo e joga-se offline.
-const CACHE = 'serra-v2';
+// Cada publicação tem a sua cache, que só entra ao serviço depois de completa. O site abre sempre dela, sem esperar
+// pela rede e sem misturar versões; a versão nova instala-se por trás e aparece na abertura seguinte.
+// O deploy.yml troca 'dev' pelo commit publicado. Em desenvolvimento, o sw.js não guarda nem serve nada.
+const PUBLICACAO = 'dev';
+const CACHE = `serra-${PUBLICACAO}`;
 const BASE = [
   './',
   'css/fontes.css',
@@ -43,17 +46,17 @@ const BASE = [
 ];
 // Tem de ser a VERSAO de js/firebase-config.js (há um teste que o confirma). Nunca muda: serve-se da cache.
 const FIREBASE = ['app', 'auth', 'firestore-lite'].map((x) => `https://www.gstatic.com/firebasejs/13.5.1/firebase-${x}.js`);
-// O GitHub Pages deixa o navegador reutilizar ficheiros durante 10 minutos, o que mistura versões depois de publicar.
-// Com `no-cache`, cada ficheiro é confirmado com o servidor (e não volta a ser descarregado se não mudou).
-const fresco = (url, mais) => new Request(url, { cache: 'no-cache', ...mais });
-self.addEventListener('install', (e) =>
-  e.waitUntil(
-    caches
-      .open(CACHE)
-      .then((c) => Promise.all([c.addAll(BASE.map((u) => fresco(u))), c.addAll(FIREBASE).catch(() => {})]))
-      .then(() => self.skipWaiting()),
-  ),
-);
+// O `?v=` evita cópias antigas guardadas pelo caminho; ao servir, procura-se sem ele.
+const fresco = (u) => new Request(`${u}?v=${PUBLICACAO}`, { cache: 'reload' });
+const instala = async () => {
+  if (PUBLICACAO != 'dev') {
+    const c = await caches.open(CACHE);
+    // sem o Firebase joga-se na mesma; se faltar um ficheiro do site, esta versão não se instala e fica a anterior
+    await Promise.all([c.addAll(BASE.map(fresco)), c.addAll(FIREBASE).catch(() => {})]);
+  }
+  await self.skipWaiting();
+};
+self.addEventListener('install', (e) => e.waitUntil(instala()));
 self.addEventListener('activate', (e) =>
   e.waitUntil(
     caches
@@ -62,20 +65,23 @@ self.addEventListener('activate', (e) =>
       .then(() => self.clients.claim()),
   ),
 );
-const guarda = (e, r) => {
+const doSite = async (pedido) => {
+  const c = await caches.open(CACHE),
+    alvo = /\/index\.html$/.test(new URL(pedido.url).pathname) ? './' : pedido;
+  return (await c.match(alvo, { ignoreSearch: true })) ?? fetch(pedido).catch(() => Response.error());
+};
+const doFirebase = async (e) => {
+  const guardado = await caches.match(e.request);
+  if (guardado) return guardado;
+  const r = await fetch(e.request);
   if (r.ok) {
     const copia = r.clone();
     e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, copia)));
   }
   return r;
 };
-const daRede = (e) =>
-  fetch(fresco(e.request.url, { redirect: e.request.redirect }))
-    .then((r) => guarda(e, r))
-    .catch(async () => (await caches.match(e.request, { ignoreSearch: true })) ?? Response.error());
-const daCache = async (e) => (await caches.match(e.request)) ?? guarda(e, await fetch(e.request));
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  if (FIREBASE.includes(e.request.url)) e.respondWith(daCache(e));
-  else if (new URL(e.request.url).origin === location.origin) e.respondWith(daRede(e));
+  if (PUBLICACAO == 'dev' || e.request.method !== 'GET') return;
+  if (FIREBASE.includes(e.request.url)) e.respondWith(doFirebase(e));
+  else if (new URL(e.request.url).origin === location.origin) e.respondWith(doSite(e.request));
 });

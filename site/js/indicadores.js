@@ -33,11 +33,12 @@ export const resume = (registos, { hoje, dias }) => {
       .sort((a, b) => b.ativo - a.ativo || b.series - a.series)
       .map(({ limpas, ...j }) => ({
         ...j,
-        semAjuda: j.completas ? Math.round((limpas / j.completas) * 100) : null,
+        // das séries começadas: desistir também é sinal de dificuldade
+        semAjuda: Math.round((limpas / j.series) * 100),
         erros: Math.round((j.erros / j.series) * 10) / 10,
         desistencias: j.series - j.completas,
         // 5 séries é o mínimo para isto querer dizer alguma coisa
-        ajuda: j.completas >= 5 && limpas / j.completas < 0.3,
+        ajuda: j.series >= 5 && limpas / j.series < 0.3,
       })),
   };
 };

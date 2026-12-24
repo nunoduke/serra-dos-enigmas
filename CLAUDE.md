@@ -28,7 +28,7 @@ Jogos de lógica para crianças a partir dos 7 anos. Site estático em `site/`, 
 - `site/js/nuvem.js`: único ficheiro que fala com o Firebase; `sincroniza.js`: junta aparelho e conta; `firebase-config.js`: versão e configuração pública
 - `site/js/registo.js`: acompanha a série em jogo; `series.js`: o registo; `relogio.js`: tempo ativo; `fila.js`: registos por enviar
 - `site/js/painel.js`: ecrã do pai; `indicadores.js`: as contas, puras e testadas
-- `site/sw.js`: funcionamento offline. Ao mudar a `VERSAO` do Firebase, muda-a também aqui
+- `site/sw.js`: funcionamento offline. O site abre da cache da última versão instalada por inteiro, e a nova aparece na abertura seguinte. O `deploy.yml` troca `PUBLICACAO` de `'dev'` pelo commit; em desenvolvimento o `sw.js` não intervém. Ao mudar a `VERSAO` do Firebase, muda-a também aqui
 - `firebase/`: regras de acesso e testes, com npm próprio; `docs/firebase-guia.md`: o que se faz na consola
 
 ## Juntar um jogo

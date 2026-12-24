@@ -18,6 +18,10 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      # cada publicação tem a sua cache offline
+      - run: |
+          sed -i "s/^const PUBLICACAO = 'dev';$/const PUBLICACAO = '${GITHUB_SHA::12}';/" site/sw.js
+          grep "^const PUBLICACAO = '${GITHUB_SHA::12}';$" site/sw.js
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:

@@ -105,7 +105,7 @@ Depois de entrar, escolhe uma vez por aparelho:
 
 - Quando houver mais do que um módulo, o painel mostra o tempo total e o de cada módulo, e os indicadores próprios de cada um em separado.
 - Cada jogo mostra também o que treina (o campo `treina` já existe).
-- «A precisar de ajuda»: pelo menos 5 séries no período e menos de 30 % sem ajuda. É texto e não só cor.
+- «A precisar de ajuda»: pelo menos 5 séries no período e menos de 30 % sem ajuda. Contam todas as séries, também as desistências. É texto e não só cor.
 - Botões «Descarregar os dados» (JSON) e «Apagar tudo da conta», este com confirmação.
 
 ### Conquistas da criança
@@ -165,7 +165,7 @@ O aparelho manda e a nuvem segue-o:
 3. A fila é enviada ao acabar uma série, ao abrir a aplicação e quando a rede volta. Só sai da fila depois de confirmada. Repetir o envio não duplica, porque o id é o mesmo.
 4. O progresso é lido, junto com `junta` e escrito nos dois lados.
 5. O Firebase é carregado depois de o ecrã estar pronto, por `import()`. Se falhar, joga-se na mesma.
-6. O `sw.js` passa a guardar também os ficheiros do Firebase, com versão fixa, só do endereço da Google de onde vêm.
+6. O `sw.js` passa a guardar também os ficheiros do Firebase, com versão fixa, só do endereço da Google de onde vêm. Cada publicação tem a sua cache, instalada por inteiro ou não instalada, e o site abre dela sem esperar pela rede.
 
 Quando a página fica escondida, a série em curso guarda-se num rascunho local. Se a criança voltar, continua a mesma série. Se o telemóvel tiver fechado a aplicação, o rascunho passa a desistência na abertura seguinte. Nunca dá dois registos.
 
@@ -175,6 +175,9 @@ O painel do pai precisa de internet. Sem ela, diz isso mesmo.
 
 - `jogos[id]` ganha `seg` (sequência atual sem ajuda) e `rec` (recorde). `valida` aceita-os e usa 0 quando faltam, para os códigos antigos continuarem a servir. Em `junta`, `rec` fica com o maior dos dois.
 - `up` não serve para isto: volta a zero quando se sobe de nível.
+- O que se jogou depois de uma limpeza, num aparelho que ainda não soube dela, fica. No próprio dia e semana da limpeza, só se tudo nesse aparelho for posterior.
+- Uma limpeza feita sem conta não passa para a conta em que se entra depois, e um código colado nunca apaga nada.
+- Ao gravar, junta-se primeiro o que outra janela tenha gravado.
 - Limite conhecido: se dois aparelhos jogarem offline o mesmo jogo, `junta` fica com o mais recente e `ok`/`lim` podem perder contagens. O painel usa as séries, que não têm esse problema.
 - «Apagar todo o progresso» na Área dos pais continua a repor níveis e desafios e mantém o histórico de séries. Só «Apagar tudo da conta», no painel, apaga também as séries. Fica gravada na conta a hora dessa limpeza, e cada aparelho deita fora as séries por enviar e o progresso anteriores a ela, para nada voltar a aparecer.
 

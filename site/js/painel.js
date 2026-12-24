@@ -3,7 +3,7 @@ import { ver } from './casa.js';
 import { dt, hoje, mais } from './calendario.js';
 import { G } from './jogos/indice.js';
 import { duracao, resume } from './indicadores.js';
-import { novo } from './progresso.js';
+import { novo, valida } from './progresso.js';
 import * as nuvem from './nuvem.js';
 
 let conta = null, // { familia, semSessao, mudaUso }
@@ -36,11 +36,13 @@ const barras = (porDia) => {
   $('pdia').textContent = muitas ? 'Toca numa barra para ver o dia.' : '';
   $('ptab').innerHTML = `<tr><th>Dia</th><th>Tempo</th></tr>${J([...porDia].reverse(), (d) => `<tr><td>${curta(d.dia)}</td><td>${duracao(d.ativo)}</td></tr>`)}`;
 };
-const jogos = (lista, progresso) => {
-  $('pjog').innerHTML = J(lista, (j) => {
-    const nivel = progresso?.jogos?.[j.id]?.l;
-    const caixa = (nome, v) => `<div><dt>${nome}</dt><dd>${v}</dd></div>`;
-    return `<li><h3>${limpa(G[j.id]?.nome ?? j.id)} <b>${duracao(j.ativo)}</b></h3><p>${G[j.id]?.treina ?? 'Este jogo já não existe'}</p>${j.ajuda ? '<p class="ajuda">⚑ A precisar de ajuda</p>' : ''}<dl>${caixa('Nível', nivel ? numero(nivel) : '–')}${caixa('Séries', j.series)}${caixa('Sem ajuda', j.semAjuda == null ? '–' : `${j.semAjuda} %`)}${caixa('Erros por série', numero(j.erros))}${caixa('Desistências', j.desistencias)}</dl></li>`;
+/** Os cartões dos jogos. O progresso vem da conta, por isso só entra depois de validado. */
+export const cartoes = (lista, progresso) => {
+  const p = valida(progresso);
+  return J(lista, (j) => {
+    const nivel = p?.jogos[j.id]?.l;
+    const caixa = (nome, v) => `<div><dt>${nome}</dt><dd>${limpa(v)}</dd></div>`;
+    return `<li><h3>${limpa(G[j.id]?.nome ?? j.id)} <b>${duracao(j.ativo)}</b></h3><p>${G[j.id]?.treina ?? 'Este jogo já não existe'}</p>${j.ajuda ? '<p class="ajuda">⚑ A precisar de ajuda</p>' : ''}<dl>${caixa('Nível', nivel ? numero(nivel) : '–')}${caixa('Séries', j.series)}${caixa('Sem ajuda', `${j.semAjuda} %`)}${caixa('Erros por série', numero(j.erros))}${caixa('Desistências', j.desistencias)}</dl></li>`;
   });
 };
 /** Mostra um aviso no lugar dos números; com `outra`, também o botão para repetir. */
@@ -75,7 +77,7 @@ const carrega = async () => {
     $('ptot').textContent = duracao(r.ativo);
     $('pdiario').hidden = !dias;
     if (dias) barras(r.porDia);
-    jogos(r.jogos, progresso);
+    $('pjog').innerHTML = cartoes(r.jogos, progresso);
     $('pdados').hidden = false;
   } catch (e) {
     if (esta == vez) falha(e);

@@ -1,3 +1,4 @@
+import { iso, seg } from './calendario.js';
 import { IDS } from './jogos/indice.js';
 /**
  * Progresso guardado no navegador.
@@ -37,9 +38,31 @@ export const valida = (x) => {
   for (const [k, n] of Object.entries(x.sem ?? {})) if (DATA.test(k)) s.sem[k] = num(n, 0, 3);
   return s;
 };
-/** Junta dois progressos sem perder nada; um «apagar tudo» mais recente ganha. */
+/**
+ * O que se fez depois da limpeza `r`. No dia e na semana dela não se sabe o que é de antes: só contam
+ * se tudo o que há neste progresso for posterior.
+ */
+const depoisDe = (p, r) => {
+  if (p.t <= r) return { ...novo(), t: p.t, r };
+  const d = iso(new Date(r)),
+    w = seg(d),
+    feitos = Object.values(p.jogos).filter((j) => j.ok || j.t),
+    tudo = feitos.length > 0 && feitos.every((j) => j.t > r) && Object.keys(p.dias).every((k) => k >= d) && Object.keys(p.sem).every((k) => k >= w);
+  const so = (o, f) => Object.fromEntries(Object.entries(o).filter(f));
+  return {
+    ...p,
+    r,
+    nome: tudo ? p.nome : '',
+    jogos: so(p.jogos, ([, j]) => j.t > r),
+    dias: so(p.dias, ([k]) => tudo || k > d),
+    sem: so(p.sem, ([k]) => tudo || k > w),
+  };
+};
+/** Junta dois progressos. Um «apagar tudo» mais recente ganha ao que é anterior a ele; o resto nunca se perde. */
 export const junta = (a, b) => {
-  if ((a.r || 0) != (b.r || 0)) return (a.r || 0) > (b.r || 0) ? a : b;
+  const r = Math.max(a.r || 0, b.r || 0);
+  if ((a.r || 0) < r) a = depoisDe(a, r);
+  if ((b.r || 0) < r) b = depoisDe(b, r);
   const n = a.t >= b.t ? a : b,
     o = n === a ? b : a,
     m = JSON.parse(JSON.stringify(n));
@@ -59,20 +82,30 @@ export const junta = (a, b) => {
   return m;
 };
 
-export let S = novo();
-try {
-  S = valida(JSON.parse(localStorage.getItem(CHAVE))) ?? S;
-} catch {
-  /* sem armazenamento: joga-se na mesma */
-}
-let soExperimenta = false;
-const grava = () => {
-  if (soExperimenta) return;
+const guardado = () => {
   try {
-    localStorage.setItem(CHAVE, JSON.stringify(S));
+    return valida(JSON.parse(localStorage.getItem(CHAVE)));
+  } catch {
+    return null; // sem armazenamento: joga-se na mesma
+  }
+};
+const escreve = (p) => {
+  try {
+    localStorage.setItem(CHAVE, JSON.stringify(p));
   } catch {
     /* idem */
   }
+};
+export let S = guardado() ?? novo();
+let soExperimenta = false,
+  nomeLido = S.nome;
+/** Junta primeiro o que outra janela possa ter gravado entretanto. O nome só muda se foi mudado aqui. */
+const grava = () => {
+  if (soExperimenta) return;
+  const g = guardado();
+  if (g) S = { ...junta(S, g), nome: S.nome != nomeLido ? S.nome : g.nome };
+  nomeLido = S.nome;
+  escreve(S);
 };
 export const guarda = () => {
   S.t = Date.now();
@@ -110,6 +143,12 @@ export const apaga = () => {
   S.r = Date.now();
   guarda();
 };
+/** Ao entrar numa conta: a limpeza feita antes neste aparelho não pode apagar o que está nela. */
+export const esqueceLimpeza = () => {
+  const g = guardado();
+  if (g) escreve({ ...g, r: 0 });
+  if (!soExperimenta) S.r = 0;
+};
 
 export const exporta = (s = S) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(s))));
 export const le = (codigo) => {
@@ -122,7 +161,8 @@ export const le = (codigo) => {
 export const importa = (codigo) => {
   const x = le(codigo);
   if (!x) return false;
-  S = junta(S, x);
+  // um código serve para acrescentar: a limpeza que ele traga não apaga nada aqui, nem a daqui o que ele traz
+  S = junta(S, { ...x, r: S.r });
   guarda();
   return true;
 };
